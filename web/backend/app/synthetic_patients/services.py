@@ -16,7 +16,7 @@ from app.synthetic_patients.schemas import (
 class SyntheticPatientService:
     def __init__(self, repository: SyntheticPatientRepository, patients: PatientService) -> None:
         self._repository = repository
-        self._patients = patients  # API publique du contexte `patients`, pas son repository
+        self._patients = patients  # Public API of context `patients`, not its repository
 
     async def list_synthetic_patients(
         self, query: SyntheticPatientListQuery
@@ -36,11 +36,10 @@ class SyntheticPatientService:
     async def list_for_patient(
         self, patient_uuid: uuid.UUID, query: SyntheticPatientPageQuery
     ) -> Page[SyntheticPatientRead]:
-        """Les patients synthétiques du patient d'`id` donné. Lève `PatientNotFoundError` si le
-        patient n'existe pas : un patient inconnu n'est pas un patient sans patient synthétique.
+        """Return synthetic patients for a given patient `id`. Raise `PatientNotFoundError` if the
+        patient does not exist: an unknown patient is not an empty synthetic-patient list.
 
-        L'URL désigne le patient par son `id` (UUID) ; la liaison, elle, se fait par son `patient_id`.
-        """
+        The URL designates the patient by their `id` (UUID); the connection is made by its `patient_id`."""
         patient = await self._patients.get_patient(patient_uuid)
         return await self._page(query, self._criteria(query, patient_id=patient.patient_id))
 

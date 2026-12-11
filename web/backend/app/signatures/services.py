@@ -20,8 +20,8 @@ class SignatureService:
         )
 
     async def sign(self, patient_uuid: uuid.UUID, user_id: uuid.UUID) -> SignatureRead:
-        """`PatientNotFoundError` si le patient n'existe pas, `PatientAlreadySignedError` s'il
-        est déjà signé."""
+        """`PatientNotFoundError` if the patient does not exist, `PatientAlreadySignedError` if he
+        is already signed."""
         patient = await self._patients.get_patient(patient_uuid)
         signature = await self._repository.add(patient.patient_id, user_id)
         return SignatureRead.model_validate(signature)

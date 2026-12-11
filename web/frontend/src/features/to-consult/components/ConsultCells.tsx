@@ -5,7 +5,7 @@ import type { SerumEvolution } from '../../../shared/schemas/serum'
 import type { PatientCase } from '../../../shared/utils/cases'
 import { profileLabel } from '../utils'
 
-// Cellules du tableau « À consulter » : de la présentation seule, branchée par les colonnes.
+// Consultation table cells render presentation data by column.
 
 export function PatientCell({ item }: { item: PatientCase }) {
   return (

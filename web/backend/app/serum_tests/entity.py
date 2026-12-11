@@ -11,13 +11,12 @@ from app.patients.entity import Patient
 
 
 class SerumTest(Base):
-    """Table `serum_tests` : un prélèvement sérique du CSV `serum_test_history.csv`.
+    """Table `serum_tests`: a serum sample of CSV `serum_test_history.csv`.
 
-    Lié au patient par `patient_id` (ex. « HIS-00355 »), clé étrangère vers
-    `patients.patient_id`, pas vers `patients.id`. Un patient a un test par année :
-    (`patient_id`, `test_date`) est unique. Les colonnes reprennent le CSV en minuscules
-    (`B12` → `b12`). `*_output` vaut 1 si la valeur atteint 500, 0 sinon.
-    """
+    Linked to patient by `patient_id` (e.g. “HIS-00355”), foreign key to
+    `patients.patient_id`, not to `patients.id`. A patient has one test per year:
+    (`patient_id`, `test_date`) is unique. The columns show the CSV in lower case
+    (`B12` → `b12`). `*_output` is 1 if the value reaches 500, 0 otherwise."""
 
     __tablename__ = SERUM_TESTS_TABLE_NAME
     __table_args__ = (UniqueConstraint("patient_id", "test_date"),)

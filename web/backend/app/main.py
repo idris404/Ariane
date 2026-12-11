@@ -26,8 +26,8 @@ from app.users.router import router as users_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Pas d'outil de migration pour l'instant : création des tables manquantes au démarrage.
-    # À remplacer par Alembic dès que le schéma évolue.
+    # No migration tool for the moment: creation of missing tables at startup.
+    # Replace with Alembic when the database schema changes.
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
     yield
@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Ariane", lifespan=lifespan)
 
 
-# Conversion des erreurs métier en réponses HTTP : un seul endroit.
+# Converting business errors to HTTP responses: one place.
 @app.exception_handler(InvalidCredentialsError)
 async def handle_invalid_credentials(_: Request, __: InvalidCredentialsError) -> JSONResponse:
     return JSONResponse(
@@ -58,7 +58,7 @@ async def handle_patient_already_signed(_: Request, __: PatientAlreadySignedErro
     )
 
 
-# Le cookie de session circule entre le frontend et l'API : origine explicite, jamais "*".
+# The session cookie circulates between the frontend and the API: explicit origin, never "*".
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[get_settings().frontend_url],
@@ -67,7 +67,7 @@ app.add_middleware(
     allow_headers=list(CORS_ALLOWED_HEADERS),
 )
 
-# Les routers de contexte n'ont pas de préfixe de version : c'est ici qu'on les rattache à une version.
+# Context routers do not have a version prefix: this is where they are attached to a version.
 api_v1_router = APIRouter(prefix=API_V1_PREFIX)
 api_v1_router.include_router(auth_router)
 api_v1_router.include_router(users_router)

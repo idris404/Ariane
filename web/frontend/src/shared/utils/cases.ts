@@ -3,7 +3,7 @@ import type { SerumEvolution } from '../schemas/serum'
 import { ageInYears, formatLongDate } from './dates'
 import { buildFichePath } from './routes'
 
-// Un événement d'historique, prêt à afficher : date ISO (pour `<time>`) et date lisible.
+// Display-ready history event with ISO date for `<time>` and readable date.
 export type HistoryEventRow = {
   id: string
   dateIso: string
@@ -12,7 +12,7 @@ export type HistoryEventRow = {
   detail: string
 }
 
-// Une ligne des files de cas (« À signer », « À consulter »), prête à afficher.
+// Display-ready signing or consultation queue row.
 export type PatientCase = {
   id: string
   patientId: string

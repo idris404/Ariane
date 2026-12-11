@@ -2,7 +2,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 
 import type { HistoryEventRow } from '../../../shared/utils/cases'
 
-// Sous-tableau des événements d'un patient, déplié sous sa ligne (comme la grille des tests).
+// Patient event subtable, expanded below its row like the serum test grid.
 export function EventsSubTable({
   patientName,
   events,

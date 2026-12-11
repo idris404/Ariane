@@ -8,7 +8,7 @@ DB_FIELDS = {"db_user": "ariane", "db_password": "p@ss/word:1", "db_name": "aria
 
 
 def build_settings(**overrides: object) -> Settings:
-    # `_env_file=None` : on ne lit ni web/.env ni le fichier de la machine.
+    # `_env_file=None`: neither web/.env nor the machine file is read.
     return Settings(_env_file=None, **{**DB_FIELDS, **overrides})  # type: ignore[arg-type]
 
 
@@ -72,7 +72,7 @@ def test_missing_database_settings_are_rejected(monkeypatch: pytest.MonkeyPatch)
 def test_the_api_settings_never_load_the_seed_credentials(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Le mot de passe du seed ne doit pas vivre dans le processus de l'API.
+    # The seed password should not live in the API process.
     monkeypatch.setenv("SEED_USER_EMAIL", "demo@example.com")
     monkeypatch.setenv("SEED_USER_PASSWORD", "p" * 12)
 

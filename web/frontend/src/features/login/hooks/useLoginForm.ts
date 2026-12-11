@@ -14,7 +14,7 @@ export function useLoginForm() {
 
   const mutation = useMutation({
     mutationFn: login,
-    // On attend le rafraîchissement de la session : RedirectIfAuthenticated envoie alors au tableau de bord.
+    // Wait for the session refresh; RedirectIfAuthenticated then opens the dashboard.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.currentUser }),
     onError: (error) => form.setError('root', { message: getLoginErrorMessage(error) }),
   })

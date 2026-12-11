@@ -14,7 +14,7 @@ from app.consultations.services import ConsultationService
 from app.core.pagination import Page
 from app.patients.schemas import PatientRead
 
-# Données de santé : toutes les routes du contexte exigent une session valide.
+# Health Data: All context routes require a valid session.
 router = APIRouter(
     prefix=CONSULTATIONS_ROUTER_PREFIX,
     tags=[CONSULTATIONS_ROUTER_TAG],
@@ -28,5 +28,5 @@ async def consult_queue(
     query: Annotated[ConsultQueueQuery, Query()],
     service: ConsultationService = Depends(get_consultation_service),
 ) -> Page[PatientRead]:
-    """Cas synthétiques au suivi sérique fluctuant, paginés, à consulter (pas à signer)."""
+    """Summary cases with fluctuating serum monitoring, paginated, to consult (not to sign)."""
     return await service.queue(query)

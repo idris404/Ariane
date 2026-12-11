@@ -11,7 +11,7 @@ async function fetchSignQueue(): Promise<SignQueue> {
   return signQueueSchema.parse(await response.json())
 }
 
-// Partagé : la barre latérale affiche `remaining`, la page « À signer » affiche les cas.
+// Shared query: the sidebar shows `remaining`; the signing page shows cases.
 export function useSignQueue() {
   const isImported = useImportedData()
   return useQuery({ queryKey: signKeys.queue, queryFn: fetchSignQueue, enabled: isImported })

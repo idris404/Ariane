@@ -5,7 +5,7 @@ import { ROUTES } from '../src/constants/routes'
 import { consultCaseCount, mockApi, patientId } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
-  // Aucune dépendance à Internet pendant les tests de l'interface locale.
+  // Keep local UI tests independent of the internet.
   await page.route('**/*', (route) => {
     const host = new URL(route.request().url()).hostname
     return ['127.0.0.1', 'localhost'].includes(host) ? route.fallback() : route.abort()
@@ -61,7 +61,7 @@ test('the page lists fluctuating cases with a red profile pill and a "Voir la fi
     'href',
     `/fiche/${patientId}`,
   )
-  // Cette liste se consulte, elle ne se signe pas.
+  // This queue is for consultation, not signing.
   await expect(page.getByRole('button', { name: 'Signer' })).toHaveCount(0)
 
   const accessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -216,8 +216,8 @@ test('a page beyond the last one falls back to the last page', async ({ page }) 
   await expect(page.getByText('Aucun cas à consulter.')).toHaveCount(0)
 })
 
-// Grand écran (≥ lg). La page défile normalement (hauteur minimale d'un écran) et le tableau montre
-// toutes ses lignes : il n'a pas de défilement vertical interne.
+// Large screen (≥ lg): the page scrolls normally and the table shows
+// all rows without internal vertical scrolling.
 const WIDE_VIEWPORT_WIDTH = 1440
 
 async function pageScrolls(page: Page) {
@@ -241,11 +241,11 @@ test.describe('on a short window', () => {
     const rows = page.getByRole('row').filter({ hasText: 'Fluctuant' })
 
     await expect(rows).toHaveCount(CONSULT_PAGE_SIZE)
-    // Le contenu dépasse l'écran : c'est la page qui défile, pas le tableau.
+    // The page scrolls when content exceeds the viewport; the table does not.
     expect(await pageScrolls(page)).toBe(true)
     expect(await regionScrollsInside(page)).toBe(false)
 
-    // Chaque ligne, puis la pagination, s'atteignent en faisant défiler la page.
+    // Scrolling the page reaches each row and then the pagination controls.
     await rows.last().scrollIntoViewIfNeeded()
     await expect(rows.last()).toBeInViewport()
     const next = page.getByRole('button', { name: 'Suivant' })
@@ -276,7 +276,7 @@ test.describe('on a tall window', () => {
 
     await expect(rows).toHaveCount(CONSULT_PAGE_SIZE)
     for (const row of await rows.all()) await expect(row).toBeInViewport()
-    // Hauteur minimale d'un écran : le contenu est plus court, la page ne défile pas.
+    // With shorter content, the page fills one viewport without scrolling.
     expect(await pageScrolls(page)).toBe(false)
     expect(await regionScrollsInside(page)).toBe(false)
   })

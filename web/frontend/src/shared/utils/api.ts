@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { env } from '../../core/env'
 import { API_V1_PREFIX, CONTENT_TYPE_HEADER, JSON_CONTENT_TYPE } from '../../constants/api'
 
-// Un 4xx métier renvoie { detail: "CODE_STABLE" } ; un 422 renvoie une liste, qu'on ignore ici.
+// Business 4xx returns { detail: "CODE_STABLE" }; 422 returns a list ignored here.
 const errorBodySchema = z.object({ detail: z.string() })
 
 export class ApiError extends Error {
@@ -19,7 +19,7 @@ export class ApiError extends Error {
 
 type ApiRequest = { method?: 'GET' | 'POST'; body?: unknown }
 
-// Le cookie de session est HttpOnly : il est posé et envoyé par le navigateur (credentials: include).
+// The browser stores and sends the HttpOnly session cookie (credentials: include).
 export async function apiFetch(path: string, { method = 'GET', body }: ApiRequest = {}): Promise<Response> {
   const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${API_V1_PREFIX}${path}`, {
     method,

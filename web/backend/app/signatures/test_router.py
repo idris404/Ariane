@@ -26,8 +26,8 @@ QUEUE_URL = f"{SIGNATURES_URL}{SIGN_QUEUE_PATH}"
 
 
 class FakeSignatureRepository:
-    """Remplace SignatureRepository. La requête de la file est testée à part
-    (`signatures/test_repository.py`) : ici, tous les patients fournis sont éligibles."""
+    """Replaces SignatureRepository. Queue query is tested separately
+    (`signatures/test_repository.py`): Here, all patients provided are eligible."""
 
     def __init__(self, patients: list[Patient]) -> None:
         self.patients = patients

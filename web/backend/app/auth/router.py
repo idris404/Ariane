@@ -37,7 +37,7 @@ UNAUTHORIZED_RESPONSE = {
 async def login(
     credentials: LoginRequest, service: AuthService = Depends(get_auth_service)
 ) -> Response:
-    """Connexion : corps JSON `{email, password}`. La session est posée dans un cookie HttpOnly."""
+    """Login: JSON body `{email, password}`. The session is placed in an HttpOnly cookie."""
     token = await service.login(credentials.email, credentials.password)
     return await auth_backend.transport.get_login_response(token)
 
@@ -54,7 +54,7 @@ async def logout(
         auth_backend.get_strategy
     ),
 ) -> Response:
-    """Déconnexion de l'appareil courant : supprime cette session côté serveur."""
+    """Log out from the current device: deletes this session on the server side."""
     user, token = user_and_token
     return await auth_backend.logout(strategy, user, token)
 
@@ -69,6 +69,6 @@ async def logout_all(
     user: User = Depends(current_active_user),
     service: SessionService = Depends(get_session_service),
 ) -> Response:
-    """Déconnexion de tous les appareils : révoque toutes les sessions de l'utilisateur."""
+    """Log out of all devices: Revokes all user sessions."""
     await service.logout_all(user.id)
     return await auth_backend.transport.get_logout_response()

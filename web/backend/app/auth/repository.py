@@ -7,11 +7,10 @@ from app.auth.entity import AccessToken
 
 
 class AccessTokenRepository(SQLAlchemyAccessTokenDatabase[AccessToken]):
-    """Accès aux sessions : l'adaptateur de FastAPI Users (lecture, création, suppression d'un
-    jeton) complété par la suppression de toutes les sessions d'un utilisateur.
+    """Access to sessions: the FastAPI Users adapter (reading, creating, deleting a
+    token) supplemented by deleting all sessions of a user.
 
-    Comme l'adaptateur de la librairie, chaque opération valide sa transaction.
-    """
+    Like the library adapter, each operation validates its transaction."""
 
     async def delete_all_for_user(self, user_id: uuid.UUID) -> None:
         await self.session.execute(

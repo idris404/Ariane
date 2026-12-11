@@ -1,10 +1,8 @@
-"""Ingestion de l'historique sérique (table `serum_tests`).
+"""Seed serum history from `serum_test_history.csv`.
 
-Étape 3 du seed (`python -m app.seed`) : elle part des patients déjà créés. Chaque ligne de
-`serum_test_history.csv` est liée par son `patient_id` (« HIS-00355 ») à `patients.patient_id`.
-Une ligne dont le patient n'existe pas est comptée, pas insérée. Rejouable : l'`id` est déduit
-du couple (`patient_id`, `test_date`). Le message d'une erreur ne contient jamais le contenu
-du fichier.
+Rows link to existing patients through `patient_id`; unmatched rows are counted.
+IDs derive from (`patient_id`, `test_date`), making reruns safe. Errors omit
+file values.
 """
 
 import uuid
@@ -39,7 +37,7 @@ class SerumSeedReport:
 
 
 def column_name_for(csv_header: str) -> str:
-    """Nom de colonne en base d'un en-tête du CSV (`B12` → `b12`)."""
+    """Column name based on a CSV header (`B12` → `b12`)."""
     return csv_header.lower()
 
 
@@ -86,7 +84,7 @@ def _check_headers(headers: Sequence[str]) -> None:
 
 
 def read_serum_patient_ids(csv_path: Path) -> frozenset[str]:
-    """Les `patient_id` qui ont au moins un prélèvement dans le CSV (le jeu de patients à charger)."""
+    """`patient_id` who have at least one sample in the CSV (the set of patients to load)."""
     return frozenset(row[CSV_COLUMN_PATIENT_ID] for _, row in read_csv_rows(csv_path, _check_headers))
 
 

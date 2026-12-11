@@ -19,12 +19,11 @@ from app.constants.synthetic_patients import (
 
 
 class SyntheticPatientRead(BaseModel):
-    """Sortie : un patient synthétique, avec les mêmes noms de champs que les colonnes du CSV.
+    """Output: a synthetic patient, with the same field names as the CSV columns.
 
-    Pydantic réserve les noms préfixés par `_` : les champs `_…` du CSV (vérités terrain du
-    générateur) s'écrivent ici sans le `_` et sont lus et renvoyés sous leur alias, donc le JSON
-    garde le nom de la colonne.
-    """
+    Pydantic reserves names prefixed with `_`: the `_…` fields of the CSV (ground truths of the
+    generator) are written here without the `_` and are read and returned under their alias, therefore the JSON
+    keeps the column name."""
 
     model_config = ConfigDict(from_attributes=True, validate_by_name=True, validate_by_alias=True)
 
@@ -32,7 +31,7 @@ class SyntheticPatientRead(BaseModel):
     created_at: datetime
 
     # --- Identification ---
-    patient_id: str  # le `patient_id` du patient (table `patients`)
+    patient_id: str  # the patient's `patient_id` (table `patients`)
     jeu: str
     synthetic: bool
     date_reference: date
@@ -40,7 +39,7 @@ class SyntheticPatientRead(BaseModel):
     age: int | None
     sexe: Gender
 
-    # --- HLA du receveur ---
+    #--- HLA of recipient ---
     hla_a: str
     hla_b: str
     hla_dr: str
@@ -68,13 +67,13 @@ class SyntheticPatientRead(BaseModel):
     transfusion_produits: str | None
     transfusion_dates: str | None
 
-    # --- Greffes antérieures ---
+    #--- Previous transplants ---
     greffe_anterieure_statut: str
     greffe_anterieure_nombre: int | None
     greffes_anterieures: str | None
     antecedent_rejet: str
 
-    # --- Antécédents ---
+    #--- Background ---
     diabete_statut: str
     diabete_type: str | None
     diabete_date: date | None
@@ -101,7 +100,7 @@ class SyntheticPatientRead(BaseModel):
     suspicion_rejet_date: date | None
     suspicion_rejet_motif: str | None
 
-    # --- Vérités terrain du générateur (colonnes `_…`) ---
+    #--- Generator ground truths (columns `_…`) ---
     issue_statut: str = Field(alias="_issue_statut")
     rejet_1an: bool | None = Field(alias="_rejet_1an")
     type_rejet: str | None = Field(alias="_type_rejet")
@@ -118,9 +117,9 @@ class SyntheticPatientRead(BaseModel):
 
 
 class SyntheticPatientPageQuery(BaseModel):
-    """Entrée : tri et pagination, communs à toutes les listes de patients synthétiques."""
+    """Input: sorting and pagination, common to all synthetic patient lists."""
 
-    # Un paramètre inconnu (faute de frappe) est refusé au lieu d'être ignoré en silence.
+    # An unknown parameter (typo) is refused instead of silently ignored.
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     sort_by: SyntheticPatientSortField = DEFAULT_SYNTHETIC_PATIENT_SORT_FIELD
@@ -131,11 +130,11 @@ class SyntheticPatientPageQuery(BaseModel):
 
 
 class SyntheticPatientListQuery(SyntheticPatientPageQuery):
-    """Entrée : la liste de tous les patients synthétiques, avec recherche et filtres."""
+    """Input: the list of all synthetic patients, with search and filters."""
 
-    # Recherche dans le `patient_id` (« SYN-00 »).
+    # Search in `patient_id` (“SYN-00”).
     search: str | None = Field(default=None, max_length=SEARCH_MAX_LENGTH)
-    # Les patients synthétiques d'un patient, par son `patient_id` exact : un patient peut en avoir plusieurs.
+    # The synthetic patients of a patient, by his exact `patient_id`: a patient can have several.
     patient_id: str | None = Field(default=None, max_length=PATIENT_CODE_MAX_LENGTH)
     sexe: Gender | None = None
     jeu: str | None = Field(default=None, max_length=CATEGORY_MAX_LENGTH)

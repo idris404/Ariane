@@ -26,7 +26,7 @@ export const DASHBOARD_ERRORS = {
   unavailable: 'La liste des patients est indisponible pour le moment.',
 } as const
 
-// Chiffres de la maquette, absents de la base.
+// Mockup figures, absent from the database.
 export const MOCK_KPI = {
   waiting: 128,
   waitingNote: 'En attente d’un greffon rénal',

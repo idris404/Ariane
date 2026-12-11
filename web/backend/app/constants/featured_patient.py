@@ -9,7 +9,7 @@ from app.constants.serum_tests import SerumProfile
 
 @dataclass(frozen=True)
 class FeaturedSerumTest:
-    """Un prélèvement sérique : date et valeurs des cinq antigènes (les `*_output` se calculent)."""
+    """A serum sample: date and values of the five antigens (the `*_output` are calculated)."""
 
     test_date: date
     b12: int
@@ -21,7 +21,7 @@ class FeaturedSerumTest:
 
 @dataclass(frozen=True)
 class FeaturedEvent:
-    """Un événement d'historique, daté tel quel (pas calé sur la greffe comme `HISTORY_EVENTS`)."""
+    """A historical event, dated as is (not linked to the transplant like `HISTORY_EVENTS`)."""
 
     code: str
     kind: HistoryKind
@@ -32,7 +32,7 @@ class FeaturedEvent:
 
 @dataclass(frozen=True)
 class FeaturedPatient:
-    """Un dossier écrit ici, hors CSV : le patient, ses prélèvements sériques et son historique."""
+    """A record defined here, outside the CSV: the patient, their serum samples and their history."""
 
     patient_id: str
     firstname: str
@@ -47,7 +47,7 @@ class FeaturedPatient:
     events: tuple[FeaturedEvent, ...]
 
 
-# Un prélèvement par an ; profil A (constant) : chaque antigène garde la même valeur à tous les prélèvements.
+# One serum sample per year; profile A (constant): each antigen keeps the same value for all samples.
 FEATURED_TEST_DATES: Final = (
     date(2021, 4, 12),
     date(2022, 4, 11),
@@ -58,11 +58,11 @@ FEATURED_TEST_DATES: Final = (
 )
 FEATURED_STABLE_VALUES: Final = {"b12": 120, "b13": 640, "dr53": 365, "dr51": 1180, "dq10": 290}
 
-# Dossier fictif de démonstration, mis en avant. L'identité, les dates et les valeurs
-# sont entièrement synthétiques et ne désignent aucune personnalité publique.
-# `patient_id` : « DEMO- » se classe avant « HIS- » et « SYN- », donc ce patient ouvre toute liste
-# triée par `patient_id` (la file « À signer »). Âgé de 28 ans à la date de naissance ci-dessous
-# (jusqu'au 19 juin 2027). Profil `A` (constant) : il fait partie des cas « À signer ».
+# Synthetic demonstration record, highlighted. Identity, dates and values
+# are entirely synthetic and do not identify any public figure.
+# `patient_id`: “DEMO-” ranks before “HIS-” and “SYN-”, so tthe patient record opens any list
+# sorted by `patient_id` (the “To sign” queue). Age 28 on date of birth below
+# (until June 19, 2027). Profile `A` (constant): it is one of the “To be signed” cases.
 FEATURED_PATIENT: Final = FeaturedPatient(
     patient_id="DEMO-0001",
     firstname="Alex",

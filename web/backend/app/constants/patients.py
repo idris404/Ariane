@@ -9,7 +9,7 @@ PATIENT_NOT_FOUND_CODE: Final = "PATIENT_NOT_FOUND"
 
 # Tables
 PATIENTS_TABLE_NAME: Final = "patients"
-# `patient_id` : identifiant fonctionnel unique d'un patient (« SYN-0001 »), repris du CSV.
+# `patient_id`: unique functional identifier of a patient (“SYN-0001”), taken from the CSV.
 PATIENT_CODE_MAX_LENGTH: Final = 50
 FIRSTNAME_MAX_LENGTH: Final = 100
 LASTNAME_MAX_LENGTH: Final = 100
@@ -18,14 +18,14 @@ COUNTRY_MAX_LENGTH: Final = 100
 
 
 class Gender(StrEnum):
-    """Mêmes valeurs que la colonne `sexe` du CSV source."""
+    """Same values as column `sexe` of the source CSV."""
 
     MALE = "M"
     FEMALE = "F"
 
 
 class PatientSortField(StrEnum):
-    """Liste blanche des colonnes sur lesquelles le client peut trier."""
+    """Whitelist of columns the client can sort on."""
 
     PATIENT_ID = "patient_id"
     FIRSTNAME = "firstname"
@@ -40,18 +40,18 @@ class PatientSortField(StrEnum):
 DEFAULT_PATIENT_SORT_FIELD: Final = PatientSortField.LASTNAME
 
 # Seed ---------------------------------------------------------------------------------------
-# Colonnes du CSV qui alimentent la table `patients` (identité). La colonne `patient_id` est
-# dans constants/seed.py : les deux contextes la lisent.
+# CSV columns that populate the `patients` (identity) table. Column `patient_id` is
+# in constants/seed.py: both contexts read it.
 CSV_COLUMN_BIRTH: Final = "date_naissance"
 CSV_COLUMN_GENDER: Final = "sexe"
 
-# L'id d'un patient est dérivé du `patient_id` du CSV (UUID v5) : relancer le seed retrouve les
-# mêmes id, donc ne crée pas de doublons. C'est aussi ce qui relie un patient synthétique à son patient.
+# A patient ID is derived from the `patient_id` of the CSV (UUID v5): rerunning the seed finds the
+# same id, so doesn't create duplicates. It is also what connects a synthetic patient to the patient record.
 SEED_UUID_NAMESPACE: Final = uuid.UUID("6f1c2a52-9d3e-4b7a-8c41-2f0e5b9a7d13")
 
-# Le CSV ne contient ni nom, ni prénom, ni ville, ni pays. Ils sont tirés de ces listes, de façon
-# déterministe à partir du `patient_id` : ce sont des identités fictives, sans lien avec une
-# personne réelle.
+# The CSV does not contain any last name, first name, city or country. They are taken from these lists, so
+# deterministic from `patient_id`: these are fictitious identities, unrelated to a
+# real person.
 SEED_MALE_FIRSTNAMES: Final = (
     "Lucas", "Hugo", "Louis", "Jules", "Nathan", "Théo", "Adam", "Gabriel", "Léo", "Arthur",
     "Paul", "Antoine", "Maxime", "Thomas", "Julien", "Nicolas", "Pierre", "Mehdi", "Karim",

@@ -15,7 +15,7 @@ from app.constants.patients import PATIENT_CODE_MAX_LENGTH, PATIENTS_TABLE_NAME
 from app.core.database import Base
 from app.patients.entity import Patient
 
-# Stocke la valeur ("graft", …) et non le nom du membre ; VARCHAR, pas de type enum natif.
+# Stores the value ("graft", ...) rather than the enum member name; VARCHAR, no native enum type.
 HistoryKindColumn = Annotated[
     HistoryKind,
     mapped_column(
@@ -29,12 +29,11 @@ HistoryKindColumn = Annotated[
 
 
 class PatientHistory(Base):
-    """Table `patient_history` : un événement fictif du parcours d'un patient.
+    """Table `patient_history`: a synthetic event in a patient history.
 
-    Lié au patient par `patient_id` (ex. « HIS-00355 »), clé étrangère vers
-    `patients.patient_id`, pas vers `patients.id`. Les textes sont des exemples
-    de démonstration, pas des données cliniques.
-    """
+    Linked to patient by `patient_id` (e.g. “HIS-00355”), foreign key to
+    `patients.patient_id`, not to `patients.id`. The texts are examples
+    for demonstration, not clinical data."""
 
     __tablename__ = PATIENT_HISTORY_TABLE_NAME
 

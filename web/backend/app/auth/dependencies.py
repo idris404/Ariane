@@ -50,7 +50,7 @@ def get_session_service(
     return SessionService(access_token_db)
 
 
-# Cookie HttpOnly, sans `domain` (limité à l'hôte de l'API), `Secure` selon l'environnement.
+# HttpOnly cookie, without `domain` (limited to API host), `Secure` depending on environment.
 cookie_transport = CookieTransport(
     cookie_name=SESSION_COOKIE_NAME,
     cookie_max_age=SESSION_LIFETIME_SECONDS,
@@ -68,8 +68,8 @@ auth_backend = AuthenticationBackend(
 
 fastapi_users = FastAPIUsers[User, uuid.UUID](get_user_manager, [auth_backend])
 
-# Dépendance unique pour protéger une route : `user: User = Depends(current_active_user)`.
+# Single dependency to protect a route: `user: User = Depends(current_active_user)`.
 current_active_user = fastapi_users.current_user(active=True)
 
-# Idem, mais renvoie aussi le jeton de la session courante (déconnexion de l'appareil).
+# Same, but also returns the token of the current session (device disconnection).
 current_user_and_token = fastapi_users.authenticator.current_user_token(active=True)

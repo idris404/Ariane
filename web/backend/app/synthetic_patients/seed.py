@@ -1,14 +1,9 @@
-"""Ingestion des patients synthétiques depuis le CSV (table `patients_synthetiques`).
+"""Seed synthetic records from the CSV into `patients_synthetiques`.
 
-Étape 2 du seed (`python -m app.seed`) : elle part des patients déjà créés par l'étape 1. Chaque
-ligne du CSV est liée à son patient par le `patient_id` (la clé étrangère pointe vers
-`patients.patient_id`) ; le service `patients` dit quels `patient_id` existent, et seules ces
-lignes sont insérées. Une ligne sans patient est comptée, pas insérée (la clé étrangère l'aurait
-refusée).
-
-Toutes les colonnes du CSV sont reprises, avec la conversion de leur type. Une colonne du CSV
-inconnue de la table est ignorée ; une colonne attendue mais absente fait échouer le seed. Le
-message d'une erreur ne contient jamais le contenu du fichier.
+Only rows linked to existing patients through `patient_id` are inserted;
+unmatched rows are counted. CSV values are converted to column types. Unknown
+CSV columns are ignored, while missing expected columns fail the seed. Errors
+omit file values.
 """
 
 import uuid
@@ -33,8 +28,7 @@ from app.synthetic_patients.repository import SyntheticPatientRepository
 
 BOOLEAN_LITERALS = {"true": True, "false": False}
 
-# Colonnes de `patients_synthetiques` qui viennent du CSV. C'est l'entité qui décide : ajouter
-# une colonne à l'entité l'ajoute au seed, avec la conversion de son type.
+# The entity defines CSV-backed columns; adding one includes it in the seed.
 SYNTHETIC_CSV_COLUMNS: dict[str, Column] = {
     column.name: column
     for column in SyntheticPatient.__table__.columns
@@ -46,16 +40,16 @@ SYNTHETIC_CSV_COLUMNS: dict[str, Column] = {
 class SyntheticSeedReport:
     read: int
     inserted: int
-    without_patient: int  # lignes dont le patient n'existe pas : non insérées
+    without_patient: int  # lines whose patient does not exist: not inserted
 
 
 def column_name_for(csv_header: str) -> str:
-    """Nom de colonne en base d'un en-tête du CSV (`hla_A` → `hla_a`)."""
+    """Column name based on a CSV header (`hla_A` → `hla_a`)."""
     return csv_header.lower()
 
 
 def convert(column: Column, raw: str, line: int) -> object:
-    """Texte du CSV → valeur Python du type de la colonne. Vide = NULL si la colonne l'autorise."""
+    """CSV text → Python value of the column type. Empty = NULL if the column allows it."""
     if raw == "":
         if column.nullable:
             return None
@@ -68,16 +62,16 @@ def convert(column: Column, raw: str, line: int) -> object:
             return date.fromisoformat(raw)
         return python_type(raw)  # str, int, float, Gender
     except (ValueError, KeyError):
-        # Jamais la valeur du fichier dans le message : seulement où et quelle colonne.
+        # Never the value of the file in the message: only where and which column.
         raise SeedError(f"ligne {line} : colonne {column.name} invalide") from None
 
 
 def build_synthetic_values(row: Mapping[str, str | None], line: int) -> dict[str, object]:
-    """Une ligne du CSV → les valeurs d'une ligne `patients_synthetiques`."""
+    """A CSV row → the values of a line `patients_synthetiques`."""
     values: dict[str, object] = {}
     for header, raw in row.items():
         column = SYNTHETIC_CSV_COLUMNS.get(column_name_for(header)) if header else None
-        if column is not None:  # sinon : colonne du CSV inconnue de la table, ignorée
+        if column is not None:  # otherwise: CSV column unknown to the table, ignored
             values[column.name] = convert(column, raw or "", line)
     values["id"] = uuid.uuid5(SEED_SYNTHETIC_UUID_NAMESPACE, str(values["patient_id"]))
     return values

@@ -46,10 +46,10 @@ export const patient = {
   },
 }
 
-// Cas au profil fluctuant de la file « À consulter » : une page pleine et deux cas de plus. Le
-// premier est le patient détaillé ci-dessus, pour que « Voir la fiche » mène à une fiche existante.
+// Fluctuating cases in the consultation queue: one full page and two extra cases.
+// The first is the detailed patient above, so its record link resolves.
 export const consultCaseCount = CONSULT_PAGE_SIZE + 2
-// Historique : 1 événement (le patient détaillé), 2 pour le deuxième cas, aucun pour le troisième.
+// Event history: one for the detailed patient, two for the second, none for the third.
 const secondEvent = {
   id: '33333333-3333-4333-8333-333333333333',
   patient_id: 'SYN-UI-001',
@@ -87,8 +87,8 @@ export async function mockApi(
     error?: boolean
     invalid?: boolean
     delay?: number
-    // Faux : arrivée sur le site avant tout import (aucune donnée n'est demandée). Vrai par défaut :
-    // les autres tests partent d'un import déjà terminé.
+    // False represents first arrival before import, when no data is requested.
+    // Other tests default to a completed import.
     imported?: boolean
   } = {},
 ) {

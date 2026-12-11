@@ -7,7 +7,7 @@ RESULT_URL = f"{ANALYSIS_URL}{ANALYSIS_RESULT_PATH}"
 
 
 def test_the_result_is_public_and_needs_no_session(client: TestClient) -> None:
-    # `client` n'est pas connecté : ni cookie, ni en-tête d'autorisation.
+    # `client` is not connected: no cookie, no authorization header.
     response = client.get(RESULT_URL)
 
     assert response.status_code == 200
@@ -17,7 +17,7 @@ def test_the_result_is_public_and_needs_no_session(client: TestClient) -> None:
 def test_the_result_is_returned_exactly_as_the_model_outputs_it(client: TestClient) -> None:
     body = client.get(RESULT_URL).json()
 
-    # Même champs, même valeurs, même ordre : le schéma de sortie n'omet ni ne transforme rien.
+    # Same fields, same values, same order: the output schema does not omit or transform anything.
     assert body == DEMO_ANALYSIS_RESULT
     assert list(body) == list(DEMO_ANALYSIS_RESULT)
     assert list(body["profile"]) == list(DEMO_ANALYSIS_RESULT["profile"])

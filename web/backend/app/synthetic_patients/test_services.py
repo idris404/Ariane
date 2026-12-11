@@ -37,7 +37,7 @@ def a_patient() -> Patient:
 def service_for(
     repository: FakeSyntheticPatientRepository, *patients: Patient
 ) -> SyntheticPatientService:
-    """Le service, avec les patients donnés comme seuls patients existants."""
+    """The service, with the given patients as the only existing patients."""
     return SyntheticPatientService(repository, PatientService(FakePatientRepository(list(patients))))
 
 
@@ -108,7 +108,7 @@ async def test_list_defaults() -> None:
     assert (page.page, page.page_size, page.items) == (1, DEFAULT_PAGE_SIZE, [])
 
 
-# --- les patients synthétiques d'un patient ----------------------------------------------
+#--- a patient's synthetic patients -----------------------------------------------
 
 
 async def test_list_for_patient_links_by_the_patient_id_not_the_uuid() -> None:
@@ -121,7 +121,7 @@ async def test_list_for_patient_links_by_the_patient_id_not_the_uuid() -> None:
 
     criteria = repository.last_criteria
     assert criteria is not None
-    # L'URL désigne le patient par son `id` (UUID), la liaison se fait par son `patient_id`.
+    # The URL designates the patient by their `id` (UUID), the connection is made by their `patient_id`.
     assert criteria.patient_id == patient.patient_id
     assert criteria.patient_id != str(patient.id)
     assert (criteria.offset, criteria.limit) == (5, 5)
@@ -161,4 +161,4 @@ async def test_an_unknown_patient_is_an_error_not_an_empty_page() -> None:
             uuid.uuid4(), SyntheticPatientPageQuery()
         )
 
-    assert repository.last_criteria is None  # la liste n'a même pas été interrogée
+    assert repository.last_criteria is None  # the list was not even queried

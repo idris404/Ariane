@@ -12,14 +12,14 @@ import { EventsSubTable } from './EventsSubTable'
 
 type ConsultTableProps = {
   table: LegacyReactTable<PatientCase>
-  // Le volet déplié sous chaque ligne (tests sériques ou événements), par identifiant de ligne.
+  // Expanded serum-test or event panel, keyed by row ID.
   panels: Readonly<Record<string, ConsultPanel>>
-  // Affiché dans le corps du tableau quand il n'y a aucune ligne (composant « empty »).
+  // Shown in the table body when there are no rows (empty component).
   empty: ReactNode
 }
 
-// Le tableau « À consulter ». La pagination est faite côté serveur ; une ligne se déplie en
-// sous-tableau pour montrer ses tests sériques ou ses événements.
+// Consultation table uses server pagination; a row expands into a
+// subtable for serum tests or events.
 export function ConsultTable({ table, panels, empty }: ConsultTableProps) {
   return (
     <div className="data-scroll" role="region" aria-label="Liste des cas à consulter" tabIndex={0}>

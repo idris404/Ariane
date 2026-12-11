@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Sortie de GET /users/me (backend/app/users/schemas.py : UserRead). Jamais de mot de passe ni de hash.
+// GET /users/me output (backend/app/users/schemas.py: UserRead); no password or hash.
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.email(),

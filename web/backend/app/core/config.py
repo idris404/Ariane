@@ -18,8 +18,8 @@ class Settings(BaseSettings):
         env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore"
     )
 
-    # En production, Vercel/Neon fournit une URL complète. Les champs séparés restent disponibles
-    # pour Docker Compose et le développement local.
+    # In production, Vercel/Neon provides a full URL. Separate fields remain available
+    # for Docker Compose and local development.
     database_dsn: SecretStr | None = Field(default=None, validation_alias="DATABASE_URL")
     db_user: str | None = None
     db_password: SecretStr | None = None
@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     db_host: str = DEFAULT_DB_HOST
 
     frontend_url: str = DEFAULT_FRONTEND_URL
-    # Sûr par défaut : mettre COOKIE_SECURE=false uniquement en développement local (HTTP).
+    # Safe by default: set COOKIE_SECURE=false only in local development (HTTP).
     cookie_secure: bool = True
 
     @model_validator(mode="after")
@@ -53,8 +53,8 @@ class Settings(BaseSettings):
     def database_url(self) -> URL:
         if self.database_dsn is not None:
             source = make_url(self.database_dsn.get_secret_value())
-            # asyncpg reçoit SSL via `connect_args`. Les options libpq de Neon ne doivent pas être
-            # transmises telles quelles au pilote Python.
+            # asyncpg receives SSL via `connect_args`. Neon's libpq options should not be
+            # transmitted as is to the Python driver.
             query = {
                 key: value
                 for key, value in source.query.items()
@@ -85,18 +85,17 @@ class Settings(BaseSettings):
 
 
 class SeedSettings(BaseSettings):
-    """Compte de démonstration du seed (`python -m app.seed`, étape `users`).
+    """Seed demo account (`python -m app.seed`, step `users`).
 
-    Séparé de `Settings` : l'API n'en a pas besoin, elle ne charge donc jamais ce mot de passe, et une
-    valeur invalide ici ne l'empêche pas de démarrer. Lue seulement par le seed, quand l'étape tourne.
-    """
+    Separate from `Settings`: the API does not need it, so it never loads this password, and a
+    Invalid value here does not prevent it from starting. Read only by the seed, when the stage is running."""
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore"
     )
 
     seed_user_email: EmailStr
-    # Mêmes bornes que l'inscription : le compte doit pouvoir passer `UserCreate`.
+    # Same limits as registration: the account must be able to pass `UserCreate`.
     seed_user_password: SecretStr = Field(
         min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH
     )
@@ -104,4 +103,4 @@ class SeedSettings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]  # les champs requis viennent de l'environnement
+    return Settings()  # type: ignore[call-arg] # required fields come from the environment

@@ -34,20 +34,20 @@ from app.synthetic_patients.seed import (
 pytestmark = pytest.mark.anyio
 
 
-# --- une ligne du CSV --------------------------------------------------------------------
+#--- a row from the CSV ----------------------------------------------------------------------
 
 
 def test_a_synthetic_patient_has_every_column_of_the_csv_plus_its_id() -> None:
     values = build_synthetic_values(fake_synthetic_row(), line=2)
 
     table_columns = {column.name for column in SyntheticPatient.__table__.columns}
-    assert set(values) == table_columns - {"created_at"}  # `created_at` : défaut du serveur
+    assert set(values) == table_columns - {"created_at"}  # `created_at` is set by the server
 
 
 def test_the_csv_patient_id_is_the_link_to_the_patient() -> None:
     values = build_synthetic_values(fake_synthetic_row(patient_id="P-1"), line=2)
 
-    # Le `patient_id` du CSV est repris tel quel : c'est la clé étrangère vers `patients.patient_id`.
+    # The CSV `patient_id` is preserved: it is the foreign key to `patients.patient_id`.
     assert values["patient_id"] == "P-1"
     assert values["id"] == uuid.uuid5(SEED_SYNTHETIC_UUID_NAMESPACE, "P-1")
 
@@ -82,7 +82,7 @@ def test_an_empty_value_is_rejected_when_the_column_requires_one() -> None:
 
 
 def test_a_row_without_a_patient_id_is_rejected() -> None:
-    # Sans `patient_id`, pas de lien vers un patient.
+    # Without `patient_id`, no link to a patient.
     with pytest.raises(SeedError, match="ligne 7 : colonne patient_id vide"):
         build_synthetic_values(fake_synthetic_row(patient_id=""), line=7)
 
@@ -93,7 +93,7 @@ def test_a_row_without_a_patient_id_is_rejected() -> None:
         ("date_reference", "31/12/2026"),
         ("age", "trente"),
         ("_verite_tgi", "beaucoup"),
-        ("synthetic", "oui"),  # un booléen s'écrit true / false
+        ("synthetic", "oui"),  # a boolean is written true / false
         ("sexe", "X"),
     ],
 )
@@ -105,7 +105,7 @@ def test_an_unreadable_value_is_rejected_without_echoing_it(column: str, bad_val
     assert bad_value not in str(error.value)
 
 
-# --- lecture du fichier ------------------------------------------------------------------
+#--- reading file ------------------------------------------------------------------
 
 
 def test_every_csv_column_is_read_and_unknown_ones_are_ignored(tmp_path: Path) -> None:
@@ -115,7 +115,7 @@ def test_every_csv_column_is_read_and_unknown_ones_are_ignored(tmp_path: Path) -
 
     assert len(values) == 2
     assert UNKNOWN_CSV_COLUMN not in values[0]
-    links = SYNTHETIC_NON_CSV_COLUMNS - {"created_at"}  # `created_at` : défaut du serveur
+    links = SYNTHETIC_NON_CSV_COLUMNS - {"created_at"}  # `created_at` is set by the server
     assert set(values[0]) == set(SYNTHETIC_CSV_COLUMNS) | links
 
 
@@ -129,7 +129,7 @@ def test_a_csv_missing_a_column_is_rejected_and_names_it(tmp_path: Path) -> None
 
 def test_an_invalid_line_stops_the_read_and_says_which(tmp_path: Path) -> None:
     data = fake_seed_rows(3)
-    data[2]["date_reference"] = "pas-une-date"  # 3e donnée = ligne 4 du fichier
+    data[2]["date_reference"] = "pas-une-date"  # 3rd data = line 4 of the file
     path = write_seed_csv(tmp_path / "patients.csv", data)
 
     with pytest.raises(SeedError, match="ligne 4"):
@@ -142,11 +142,11 @@ def test_a_batch_never_exceeds_the_asyncpg_parameter_limit() -> None:
     assert SEED_BATCH_SIZE * columns <= ASYNCPG_MAX_QUERY_ARGUMENTS
 
 
-# --- ingestion à partir des patients -----------------------------------------------------
+#--- ingestion from patients ------------------------------------------------------
 
 
 def patients_service_knowing(count: int) -> PatientService:
-    """Un service patients dont les seuls patients ont les `patient_id` P-0 … P-(count-1)."""
+    """A patient service whose only patients have `patient_id` P-0 … P-(count-1)."""
     patients = [make_patient(patient_id=f"P-{n}") for n in range(count)]
     return PatientService(FakePatientRepository(patients))
 
@@ -180,7 +180,7 @@ async def test_without_any_patient_nothing_is_inserted(tmp_path: Path) -> None:
     report = await seed_synthetic_patients(repository, patients_service_knowing(0), path)
 
     assert (report.inserted, report.without_patient) == (0, 3)
-    assert repository.batches == []  # même pas une requête d'insertion vide
+    assert repository.batches == []  # not even an empty insert query
 
 
 async def test_the_seed_works_in_batches(

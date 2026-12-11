@@ -11,11 +11,11 @@ from sqlalchemy.orm import InstrumentedAttribute, selectinload
 from app.constants.pagination import SortOrder
 from app.constants.patients import Gender, PatientSortField
 from app.core.search import contains, equals_ignoring_case
-from app.patient_history.entity import PatientHistory  # noqa: F401 — enregistre la relation
+from app.patient_history.entity import PatientHistory  # noqa: F401 — saves relationship
 from app.patients.entity import Patient
-from app.serum_tests.entity import SerumTest  # noqa: F401 — enregistre la relation
+from app.serum_tests.entity import SerumTest  # noqa: F401 — saves relationship
 
-# Tri : liste blanche. Le client envoie un `PatientSortField`, jamais un nom de colonne brut.
+# Sort: whitelist. The client sends a `PatientSortField`, never a raw column name.
 SORT_COLUMNS: dict[PatientSortField, InstrumentedAttribute] = {
     PatientSortField.PATIENT_ID: Patient.patient_id,
     PatientSortField.FIRSTNAME: Patient.firstname,
@@ -32,7 +32,7 @@ SEARCH_COLUMNS = (Patient.patient_id, Patient.firstname, Patient.lastname)
 
 @dataclass(frozen=True)
 class PatientCriteria:
-    """Ce que le repository sait interroger (pas un schéma Pydantic : il ignore le HTTP)."""
+    """What the repository knows how to query (not a Pydantic schema: it ignores HTTP)."""
 
     sort_by: PatientSortField
     sort_order: SortOrder
@@ -49,7 +49,7 @@ class PatientCriteria:
 def _conditions(criteria: PatientCriteria) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
     if criteria.search:
-        # Un mot = une condition (ET) ; chaque mot peut se trouver dans le patient_id, le prénom OU le nom.
+        # One word = one condition (AND); each word can be in patient_id, first name OR last name.
         for term in criteria.search.split():
             conditions.append(or_(*(contains(column, term) for column in SEARCH_COLUMNS)))
     if criteria.gender:
@@ -70,7 +70,7 @@ class PatientRepository:
         self._session = session
 
     async def find(self, criteria: PatientCriteria) -> tuple[list[Patient], int]:
-        """Une page de patients et le total des patients qui correspondent aux filtres."""
+        """A patient page and total patients that match the filters."""
         conditions = _conditions(criteria)
 
         total = await self._session.scalar(
@@ -83,7 +83,7 @@ class PatientRepository:
             select(Patient)
             .where(*conditions)
             .options(selectinload(Patient.serum_tests), selectinload(Patient.history))
-            .order_by(direction.nulls_last(), Patient.id)  # `id` : ordre stable entre deux pages
+            .order_by(direction.nulls_last(), Patient.id)  # `id` stabilizes order across pages
             .offset(criteria.offset)
             .limit(criteria.limit)
         )
@@ -97,7 +97,7 @@ class PatientRepository:
         )
 
     async def existing_patient_ids(self, patient_ids: Collection[str]) -> set[str]:
-        """Parmi ces `patient_id`, ceux qui correspondent à un patient."""
+        """Among these `patient_id`, those which correspond to a patient."""
         if not patient_ids:
             return set()
         rows = await self._session.scalars(
@@ -106,10 +106,9 @@ class PatientRepository:
         return set(rows)
 
     async def add_many_ignoring_existing(self, values: Sequence[Mapping[str, object]]) -> int:
-        """Insère les patients absents ; renvoie le nombre réellement insérés.
+        """Inserts absent patients; returns the number actually inserted.
 
-        Un patient est « présent » si son `id` OU son `patient_id` existe déjà (les deux sont uniques).
-        """
+        A patient is “present” if their `id` OR their `patient_id` already exists (both are unique)."""
         result = await self._session.execute(
             insert(Patient).values(list(values)).on_conflict_do_nothing()
         )

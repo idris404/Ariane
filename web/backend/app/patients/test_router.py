@@ -45,7 +45,7 @@ def repository() -> FakePatientRepository:
 def logged_in(
     client: TestClient, repository: FakePatientRepository, registered_user: dict[str, str]
 ) -> TestClient:
-    """Client connecté (vraie session, faux stockage) dont le service lit le faux repository."""
+    """Connected client (real session, fake storage) whose service reads the fake repository."""
     app.dependency_overrides[get_patient_service] = lambda: PatientService(repository)
     assert client.post(f"{AUTH_URL}/login", json=registered_user).status_code == 204
     return client
@@ -117,7 +117,7 @@ def test_the_list_forwards_search_filters_sort_and_page(
 
 
 def test_an_empty_search_is_accepted_as_no_search(logged_in: TestClient) -> None:
-    # Un champ de recherche vide, envoyé tel quel par un formulaire, ne doit pas être une erreur.
+    # An empty search field, sent as is by a form, should not be an error.
     assert logged_in.get(PATIENTS_URL, params={"search": ""}).status_code == 200
 
 
@@ -133,8 +133,8 @@ def test_an_empty_search_is_accepted_as_no_search(logged_in: TestClient) -> None
         {"gender": "X"},
         {"search": "x" * (SEARCH_MAX_LENGTH + 1)},
         {"birth_from": "not-a-date"},
-        {"birth_from": "2000-01-01", "birth_to": "1990-01-01"},  # bornes inversées
-        {"serach": "typo"},  # paramètre inconnu : refusé, pas ignoré
+        {"birth_from": "2000-01-01", "birth_to": "1990-01-01"},  # inverted terminals
+        {"serach": "typo"},  # unknown parameter: refused, not ignored
     ],
 )
 def test_an_invalid_query_is_rejected(logged_in: TestClient, params: dict[str, object]) -> None:
@@ -145,7 +145,7 @@ def test_the_largest_allowed_page_size_is_accepted(logged_in: TestClient) -> Non
     assert logged_in.get(PATIENTS_URL, params={"page_size": MAX_PAGE_SIZE}).status_code == 200
 
 
-# --- un patient --------------------------------------------------------------------------
+#--- a patient --------------------------------------------------------------------------
 
 
 def test_a_patient_is_returned_by_id(

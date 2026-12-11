@@ -25,7 +25,7 @@ from app.patients.seed import (
 pytestmark = pytest.mark.anyio
 
 
-# --- une ligne du CSV --------------------------------------------------------------------
+#--- a row from the CSV ----------------------------------------------------------------------
 
 
 def test_the_patient_id_is_derived_from_the_csv_patient_id() -> None:
@@ -36,8 +36,8 @@ def test_the_patient_id_is_derived_from_the_csv_patient_id() -> None:
 def test_a_row_gives_the_patient_of_its_patient_id() -> None:
     values = build_patient_values(fake_synthetic_row(patient_id="P-1"), line=2)
 
-    assert values["patient_id"] == "P-1"  # le `patient_id` du CSV est stocké tel quel
-    assert values["id"] == patient_uuid_for("P-1")  # et la clé primaire en est déduite
+    assert values["patient_id"] == "P-1"  # the `patient_id` of the CSV is stored as is
+    assert values["id"] == patient_uuid_for("P-1")  # and the primary key is deduced
 
 
 def test_the_same_row_always_gives_the_same_identity() -> None:
@@ -93,7 +93,7 @@ def test_an_error_never_echoes_the_value_of_the_file() -> None:
     assert "valeur-secrete" not in str(error.value)
 
 
-# --- lecture du fichier ------------------------------------------------------------------
+#--- reading file ------------------------------------------------------------------
 
 
 def test_only_the_identity_columns_are_read(tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ async def test_replaying_the_seed_does_not_duplicate_patients(tmp_path: Path) ->
     assert (second.read, second.inserted) == (3, 0)
 
 
-# --- le jeu de patients ------------------------------------------------------------------------
+#--- the patient set ------------------------------------------------------------------------
 
 
 async def test_a_patient_set_inserts_only_its_patients_and_counts_the_others(tmp_path: Path) -> None:

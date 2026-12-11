@@ -1,8 +1,8 @@
-// Miroir de backend/app/constants/auth.py. En cas d'écart, le backend a raison.
+// Mirrors backend/app/constants/auth.py; the backend is authoritative.
 export const PASSWORD_MIN_LENGTH = 12
 export const PASSWORD_MAX_LENGTH = 256
-// À la connexion, seule la longueur maximale est contrôlée : le minimum ne vaut qu'à la création.
-// `detail` renvoyé en 400 : le même pour un email inconnu, un mauvais mot de passe ou un compte désactivé.
+// Login checks only maximum length; minimum length applies at account creation.
+// HTTP 400 `detail` is the same for unknown email, bad password, or disabled account.
 export const INVALID_CREDENTIALS_CODE = 'LOGIN_BAD_CREDENTIALS'
 
 export const EMAIL_INVALID_MESSAGE = 'Saisissez une adresse email valide.'

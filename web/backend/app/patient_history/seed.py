@@ -1,10 +1,9 @@
-"""Ingestion de l'historique d'événements (table `patient_history`).
+"""Ingestion of event history (table `patient_history`).
 
-Étape 4 du seed (`python -m app.seed`) : elle part des patients déjà créés. Les événements
-sont fictifs, décrits dans `constants/patient_history.py` pour dix patients de démonstration,
-et liés par leur `patient_id` (« HIS-00355 »). Un patient absent est compté, pas inséré.
-Rejouable : l'`id` est déduit de `patient_id|code`.
-"""
+Step 4 of the seed (`python -m app.seed`): it starts from the patients already created. Events
+are fictitious, described in `constants/patient_history.py` for ten demonstration patients,
+and linked by their `patient_id` (“HIS-00355”). A missing patient is counted, not inserted.
+Replayable: `id` is deducted from `patient_id|code`."""
 
 import uuid
 from dataclasses import dataclass
@@ -33,7 +32,7 @@ def history_uuid_for(patient_id: str, event_code: str) -> uuid.UUID:
 
 
 def occurred_on(graft_date: date, spec: HistoryEventSpec) -> date:
-    """Date de l'événement, calée sur la greffe. Le 29 février retombe au 28."""
+    """Date of the event, relative to the transplant date. February 29 maps to February 28."""
     try:
         shifted = graft_date.replace(year=graft_date.year + spec.years)
     except ValueError:

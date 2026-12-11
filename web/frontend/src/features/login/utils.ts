@@ -7,7 +7,7 @@ import {
 import { ApiError, apiFetch } from '../../shared/utils/api'
 import type { LoginFormValues } from './schemas'
 
-// 204 sans corps : le cookie de session est posé par le navigateur à la réception de la réponse.
+// On a bodyless 204, the browser stores the session cookie from the response.
 export async function login(credentials: LoginFormValues): Promise<void> {
   await apiFetch(API_ENDPOINTS.login, { method: 'POST', body: credentials })
 }

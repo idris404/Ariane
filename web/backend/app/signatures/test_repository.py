@@ -1,4 +1,4 @@
-"""Requête de la file « À signer » et unicité de la signature, sur SQLite en mémoire."""
+"""Request for the “To sign” queue and uniqueness of the signature, on SQLite in memory."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -71,7 +71,7 @@ async def test_the_queue_keeps_every_constant_profile_regardless_of_event_count(
 
 async def test_the_queue_is_limited(repository) -> None:
     assert await codes(repository, limit=2) == ["P-A-0", "P-A-1"]
-    assert await repository.count_eligible() == 4  # le total ignore la limite
+    assert await repository.count_eligible() == 4  # total ignores limit
 
 
 async def test_a_signed_patient_leaves_the_queue(repository) -> None:

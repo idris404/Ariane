@@ -1,10 +1,7 @@
-"""Ingestion du compte de démonstration (table `user`).
+"""Seed the local demo account from web/.env.
 
-Étape `users` du seed (`python -m app.seed`). L'email et le mot de passe viennent de web/.env
-(`SEED_USER_EMAIL`, `SEED_USER_PASSWORD`), jamais du code. Le compte passe par `UserManager.create` :
-le mot de passe est haché en Argon2id comme à l'inscription, jamais stocké ni affiché en clair.
-Rejouable : si l'email existe déjà, rien n'est modifié (le mot de passe d'un compte existant n'est
-pas écrasé).
+`SEED_USER_EMAIL` and `SEED_USER_PASSWORD` configure this stage. UserManager
+hashes the password with Argon2id. An existing account is left unchanged.
 """
 
 from dataclasses import dataclass
@@ -26,22 +23,21 @@ from app.users.services import UserManager
 @dataclass(frozen=True)
 class DemoUser:
     email: str
-    password: SecretStr  # masqué dans `repr` : jamais dans un log ni une trace
+    password: SecretStr  # hidden in `repr`: never in a log or trace
 
 
 @dataclass(frozen=True)
 class UserSeedReport:
-    created: bool  # False : le compte existait déjà
+    created: bool  # False: the account already existed
 
 
 def load_demo_user() -> DemoUser:
-    """Lit le compte de démonstration dans l'environnement (web/.env).
+    """Reads the demo account into the environment (web/.env).
 
-    Une valeur absente ou invalide devient une `SeedError` au message fixe : l'erreur de validation
-    de Pydantic cite la valeur reçue, donc le mot de passe, et ne doit pas remonter jusqu'au terminal.
-    """
+    An absent or invalid value becomes a `SeedError` with a fixed message: validation error
+    from Pydantic quotes the value received, therefore the password, and must not go back to the terminal."""
     try:
-        settings = SeedSettings()  # type: ignore[call-arg]  # les champs viennent de l'environnement
+        settings = SeedSettings()  # type: ignore[call-arg] # fields come from the environment
     except ValidationError:
         raise SeedError(SEED_USER_ENV_ERROR) from None
     return DemoUser(settings.seed_user_email, settings.seed_user_password)
@@ -55,8 +51,8 @@ async def seed_users(users: UserManager, demo_user: DemoUser) -> UserSeedReport:
         is_verified=SEED_USER_IS_VERIFIED,
     )
     try:
-        # `safe=False` : seule façon de poser is_superuser / is_verified. Réservé à ce seed, dont les
-        # droits viennent de `constants/`, jamais d'une requête.
+        # `safe=False`: only way to set is_superuser / is_verified. Reserved for this seed, whose
+        # rights come from `constants/`, never from a query.
         await users.create(payload, safe=False)
     except UserAlreadyExists:
         return UserSeedReport(created=False)

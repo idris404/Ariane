@@ -6,7 +6,7 @@ import { GENDERS } from '../../constants/patient-file'
 
 export const genderSchema = z.enum(GENDERS)
 
-// Extension (en minuscules, sans le point) d'un document que la fenêtre d'import accepte.
+// Accepted import file extension in lowercase, without the dot.
 export const importExtensionSchema = z.enum(IMPORT_ACCEPTED_EXTENSIONS)
 
 export const patientListItemSchema = z.object({

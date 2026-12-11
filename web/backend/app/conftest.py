@@ -1,14 +1,13 @@
-"""Fixtures partagées par tous les contextes.
+"""Fixtures shared by all contexts.
 
-Aucun test ne touche PostgreSQL : l'accès aux données est remplacé par des faux en
-mémoire via `app.dependency_overrides`. Les tests n'utilisent pas `TestClient` comme
-gestionnaire de contexte, donc le `lifespan` (création des tables) ne s'exécute pas.
-"""
+No test touches PostgreSQL: access to data is replaced by fakes
+memory via `app.dependency_overrides`. Tests do not use `TestClient` as
+context manager, so the `lifespan` (creation of tables) does not execute."""
 
 import os
 
-# La config est lue à l'import de `app` : ces valeurs doivent être posées avant.
-# Elles écrasent `web/.env` pour que la suite soit identique sur toutes les machines.
+# Set these values before importing `app`, which reads configuration at import time.
+# They override `web/.env` for repeatable tests on every machine.
 os.environ.update(
     {
         "DB_USER": "test_user",
@@ -51,10 +50,10 @@ from app.synthetic_patients.repository import SyntheticPatientCriteria  # noqa: 
 from app.synthetic_patients.seed import SYNTHETIC_CSV_COLUMNS  # noqa: E402
 from app.users.dependencies import get_user_db  # noqa: E402
 
-# https : le cookie de session est `Secure`, le client de test ne le renvoie qu'en https.
+# https: the session cookie is `Secure`, the test client only sends it over HTTPS.
 TEST_BASE_URL = "https://testserver"
 
-# URLs de l'API v1, construites comme main.py : version + préfixe du contexte.
+# API v1 URLs, constructed as main.py: version + context prefix.
 AUTH_URL = f"{API_V1_PREFIX}{AUTH_ROUTER_PREFIX}"
 USERS_URL = f"{API_V1_PREFIX}{USERS_ROUTER_PREFIX}"
 ANALYSIS_URL = f"{API_V1_PREFIX}{ANALYSIS_ROUTER_PREFIX}"
@@ -63,7 +62,7 @@ SYNTHETIC_PATIENTS_URL = f"{API_V1_PREFIX}{SYNTHETIC_PATIENTS_ROUTER_PREFIX}"
 
 
 def patient_synthetic_patients_url(patient_id: uuid.UUID | str) -> str:
-    """`/api/v1/patients/{patient_id}/synthetic-patients`, construite comme main.py."""
+    """`/api/v1/patients/{patient_id}/synthetic-patients`, built as main.py."""
     return f"{PATIENTS_URL}/{patient_id}{SYNTHETIC_PATIENTS_ROUTER_PREFIX}"
 
 
@@ -78,7 +77,7 @@ class FakeUser:
 
 
 class FakeUserDatabase(BaseUserDatabase[FakeUser, uuid.UUID]):
-    """Remplace SQLAlchemyUserDatabase. Comme lui, compare les emails sans tenir compte de la casse."""
+    """Replaces SQLAlchemyUserDatabase. Like the adapter, compares emails case insensitively."""
 
     def __init__(self) -> None:
         self.users: dict[uuid.UUID, FakeUser] = {}
@@ -114,7 +113,7 @@ class FakeAccessToken:
 
 
 class FakeAccessTokenDatabase:
-    """Remplace SQLAlchemyAccessTokenDatabase. Applique `max_age` comme la requête SQL."""
+    """Replaces SQLAlchemyAccessTokenDatabase. Applies `max_age` as the SQL query."""
 
     def __init__(self) -> None:
         self.tokens: dict[str, FakeAccessToken] = {}
@@ -153,10 +152,9 @@ class FakeAccessTokenDatabase:
 
 
 def fake_synthetic_row(**overrides: str) -> dict[str, str]:
-    """Une ligne de CSV complète, aux valeurs fictives. Clés = en-têtes du CSV (`patient_id`…).
+    """A complete CSV line, with fictitious values. Keys = CSV headers (`patient_id`…).
 
-    Générée depuis les types de l'entité : aucune ligne du vrai CSV n'est recopiée dans les tests.
-    """
+    Generated from entity types; no source CSV row is copied into tests."""
     by_type = {bool: "true", date: "2020-01-31", int: "3", float: "0.25", Gender: "M"}
     row = {
         name: by_type.get(column.type.python_type, "texte")
@@ -167,7 +165,7 @@ def fake_synthetic_row(**overrides: str) -> dict[str, str]:
 
 
 def make_patient(**overrides: object) -> Patient:
-    """Un patient fictif (en mémoire). `patient_id` est unique d'un appel à l'autre."""
+    """An in-memory synthetic patient. `patient_id` is unique from call to call."""
     values: dict[str, object] = {
         "id": uuid.uuid4(),
         "patient_id": f"P-{uuid.uuid4().hex[:12]}",
@@ -186,7 +184,7 @@ def make_patient(**overrides: object) -> Patient:
 
 
 def make_serum_test(patient: Patient, **overrides: object) -> SerumTest:
-    """Un test sérique fictif, lié au patient par son `patient_id`."""
+    """A synthetic serum test linked to the patient by `patient_id`."""
     values: dict[str, object] = {
         "id": uuid.uuid4(),
         "patient_id": patient.patient_id,
@@ -217,7 +215,7 @@ def fake_seed_rows(count: int, **overrides: str) -> list[dict[str, str]]:
 
 
 def write_seed_csv(path: Path, rows: list[dict[str, str]], extra_column: bool = False) -> Path:
-    """Écrit un CSV à ingérer. `extra_column` ajoute une colonne inconnue de la table."""
+    """Writes a CSV to ingest. `extra_column` adds an unknown column to the table."""
     fieldnames = list(rows[0]) + ([UNKNOWN_CSV_COLUMN] if extra_column else [])
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames, restval="ignored")
@@ -229,21 +227,21 @@ def write_seed_csv(path: Path, rows: list[dict[str, str]], extra_column: bool = 
 def insert_ignoring_existing(
     stored: dict[uuid.UUID, Mapping[str, object]], values: Sequence[Mapping[str, object]]
 ) -> int:
-    """Comme `ON CONFLICT DO NOTHING` : ce qui existe déjà n'est pas réinséré."""
+    """Like `ON CONFLICT DO NOTHING`: what already exists is not reinserted."""
     new = {value["id"]: value for value in values if value["id"] not in stored}
     stored.update(new)
     return len(new)
 
 
 class FakePatientRepository:
-    """Remplace PatientRepository. Ne filtre ni ne trie : la requête SQL est testée à part
-    (`patients/test_repository.py`). Garde le dernier critère reçu pour vérifier le mapping."""
+    """Replaces PatientRepository. Does not filter or sort: the SQL query is tested separately
+    (`patients/test_repository.py`). Keep the last criterion received to check the mapping."""
 
     def __init__(self, patients: list[Patient] | None = None) -> None:
         self.patients: list[Patient] = patients or []
-        self.total: int | None = None  # None : le nombre de patients fournis
+        self.total: int | None = None  # None: the number of patients provided
         self.last_criteria: PatientCriteria | None = None
-        self.stored: dict[uuid.UUID, Mapping[str, object]] = {}  # patients insérés par le seed
+        self.stored: dict[uuid.UUID, Mapping[str, object]] = {}  # patients inserted by the seed
         self.batches: list[int] = []
 
     async def find(self, criteria: PatientCriteria) -> tuple[list[Patient], int]:
@@ -264,7 +262,7 @@ class FakePatientRepository:
 
 
 def make_history_event(patient: Patient, **overrides: object) -> PatientHistory:
-    """Un événement fictif, lié au patient par son `patient_id`."""
+    """A synthetic event linked to the patient by `patient_id`."""
     values: dict[str, object] = {
         "id": uuid.uuid4(),
         "patient_id": patient.patient_id,
@@ -278,7 +276,7 @@ def make_history_event(patient: Patient, **overrides: object) -> PatientHistory:
 
 
 class FakeSerumTestRepository:
-    """Remplace SerumTestRepository (même principe que FakePatientRepository)."""
+    """Replaces SerumTestRepository (same principle as FakePatientRepository)."""
 
     def __init__(self) -> None:
         self.stored: dict[uuid.UUID, Mapping[str, object]] = {}
@@ -290,7 +288,7 @@ class FakeSerumTestRepository:
 
 
 class FakePatientHistoryRepository:
-    """Remplace PatientHistoryRepository (même principe que FakePatientRepository)."""
+    """Replaces PatientHistoryRepository (same principle as FakePatientRepository)."""
 
     def __init__(self) -> None:
         self.stored: dict[uuid.UUID, Mapping[str, object]] = {}
@@ -302,7 +300,7 @@ class FakePatientHistoryRepository:
 
 
 class FakeSyntheticPatientRepository:
-    """Remplace SyntheticPatientRepository (même principe que FakePatientRepository)."""
+    """Replaces SyntheticPatientRepository (same principle as FakePatientRepository)."""
 
     def __init__(self, synthetic_patients: list[SyntheticPatient] | None = None) -> None:
         self.synthetic_patients: list[SyntheticPatient] = synthetic_patients or []
@@ -342,7 +340,7 @@ def access_token_db() -> FakeAccessTokenDatabase:
 def make_client(
     user_db: FakeUserDatabase, access_token_db: FakeAccessTokenDatabase
 ) -> Iterator[Callable[[], TestClient]]:
-    """Fabrique des clients HTTP indépendants (chacun a son propre cookie) sur les mêmes faux."""
+    """Creates independent HTTP clients (each has its own cookie) on the same fakes."""
     app.dependency_overrides[get_user_db] = lambda: user_db
     app.dependency_overrides[get_access_token_db] = lambda: access_token_db
     yield lambda: TestClient(app, base_url=TEST_BASE_URL)
@@ -366,7 +364,7 @@ def credentials(valid_password: str) -> dict[str, str]:
 
 @pytest.fixture
 def registered_user(client: TestClient, credentials: dict[str, str]) -> dict[str, str]:
-    """Un utilisateur inscrit via l'API (sans être connecté)."""
+    """A user registered via the API (without being logged in)."""
     response = client.post(f"{AUTH_URL}/register", json=credentials)
     assert response.status_code == 201
     return credentials

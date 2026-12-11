@@ -20,9 +20,9 @@ import { toPatientCase, type PatientCase } from '../../../shared/utils/cases'
 import { ActionsCell, EventsCell, PatientCell, ProfileCell } from '../components/ConsultCells'
 import { consultErrorMessage, detailsRowId } from '../utils'
 
-// Le tableau « À consulter » : la pagination se fait côté serveur et vit dans l'URL (`?page=`),
-// pour qu'un retour depuis une fiche retombe sur la même page. Chaque ligne peut déplier un volet
-// (tests sériques ou événements), un seul à la fois.
+// Consultation table pagination runs on the server and persists in the URL (`?page=`),
+// so returning from a record restores the page. Each row opens one detail panel
+// for serum tests or events at a time.
 export function useToConsult() {
   const [pageParam, setPageParam] = useQueryState('page', parseAsInteger.withDefault(FIRST_PAGE))
   const page = Math.max(FIRST_PAGE, pageParam)
@@ -31,7 +31,7 @@ export function useToConsult() {
   const queue = useConsultQueue(page, CONSULT_PAGE_SIZE)
   const isImported = useImportedData()
 
-  // Ouvre le volet demandé sous la ligne ; le redemander le referme, en demander un autre le remplace.
+  // Toggle the requested panel under a row; another panel replaces it.
   const togglePanel = useCallback((rowId: string, panel: ConsultPanel) => {
     setPanels((current) => {
       const next = { ...current }
@@ -87,7 +87,7 @@ export function useToConsult() {
   const total = queue.data?.total ?? 0
   const pageCount = Math.max(FIRST_PAGE, Math.ceil(total / CONSULT_PAGE_SIZE))
 
-  // Une page hors limites (URL modifiée à la main) ramène à la dernière page.
+  // An out-of-range URL page falls back to the last page.
   useEffect(() => {
     if (total > 0 && page > pageCount) {
       void setPageParam(pageCount)

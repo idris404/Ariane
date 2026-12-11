@@ -11,10 +11,9 @@ class SerumTestRepository:
         self._session = session
 
     async def add_many_ignoring_existing(self, values: Sequence[Mapping[str, object]]) -> int:
-        """Insère les tests dont l'id est absent ; renvoie le nombre réellement insérés.
+        """Inserts tests whose id is missing; returns the number actually inserted.
 
-        Leur `patient_id` doit être celui d'un patient existant (clé étrangère).
-        """
+        Their `patient_id` must be that of an existing patient (foreign key)."""
         result = await self._session.execute(
             insert(SerumTest).values(list(values)).on_conflict_do_nothing()
         )

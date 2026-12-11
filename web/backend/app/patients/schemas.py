@@ -24,7 +24,7 @@ from app.constants.patients import (
 
 
 class SerumTestRead(BaseModel):
-    """Un prélèvement sérique. Lié au patient par `patient_id` (« HIS-00355 »)."""
+    """A serum sample. Linked to patient by `patient_id` (“HIS-00355”)."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -46,7 +46,7 @@ class SerumTestRead(BaseModel):
 
 
 class AntigenPointRead(BaseModel):
-    """Un antigène d'un prélèvement. `output` vaut 1 si `value` atteint 500."""
+    """An antigen from a sample. `output` is 1 if `value` reaches 500."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -57,7 +57,7 @@ class AntigenPointRead(BaseModel):
 
 
 class SerumYearRead(BaseModel):
-    """Une année de suivi : les cinq antigènes du prélèvement."""
+    """One year of follow-up: the five antigens in the sample."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -67,11 +67,10 @@ class SerumYearRead(BaseModel):
 
 
 class SerumEvolutionRead(BaseModel):
-    """Profil sérique du patient, prêt à afficher.
+    """Patient serum profile, ready to display.
 
-    `profile` et `label` sont nuls sans prélèvement. `label` est le mot français
-    (« constant », « intermédiaire », « fluctuant »).
-    """
+    `profile` and `label` are empty without samples. `label` is the French word
+    (“constant”, “intermediate”, “fluctuating”)."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -81,10 +80,9 @@ class SerumEvolutionRead(BaseModel):
 
 
 class PatientHistoryRead(BaseModel):
-    """Un événement du parcours. Lié au patient par `patient_id` (« HIS-00355 »).
+    """An event of the course. Linked to patient by `patient_id` (“HIS-00355”).
 
-    Textes fictifs de démonstration, pas des données cliniques.
-    """
+    Fictional demonstration texts, not clinical data."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -97,12 +95,11 @@ class PatientHistoryRead(BaseModel):
 
 
 class PatientRead(BaseModel):
-    """Sortie : un patient, ses tests sériques et son historique d'événements.
+    """Output: a patient, their serum tests and their event history.
 
-    `id` est son UUID, `patient_id` son identifiant fonctionnel unique. `serum_tests` et
-    `history` sont vides quand rien n'a été seedé pour ce `patient_id`. `serum_evolution`
-    reprend les mêmes tests, rangés par année et par antigène, avec le libellé du profil.
-    """
+    `id` is its UUID, `patient_id` its unique functional identifier. `serum_tests` and
+    `history` are empty when nothing has been seeded for ttheir `patient_id`. `serum_evolution`
+    uses the same tests, arranged by year and by antigen, with the profile label."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -125,12 +122,12 @@ class PatientRead(BaseModel):
 
 
 class PatientListQuery(BaseModel):
-    """Entrée : query params de la liste (recherche, filtres, tri, pagination)."""
+    """Input: query params of the list (search, filters, sorting, pagination)."""
 
-    # Un paramètre inconnu (faute de frappe : `serach=`) est refusé au lieu d'être ignoré en silence.
+    # An unknown parameter (typo: `serach=`) is rejected instead of silently ignored.
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    # Recherche sur le `patient_id`, le prénom et le nom : chaque mot doit être trouvé (« jean dup »).
+    # Search on `patient_id`, first and last name: each word must be found (“jean dup”).
     search: str | None = Field(default=None, max_length=SEARCH_MAX_LENGTH)
     gender: Gender | None = None
     city: str | None = Field(default=None, max_length=CITY_MAX_LENGTH)

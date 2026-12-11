@@ -3,10 +3,10 @@ from app.constants.analysis import DEMO_ANALYSIS_RESULT
 
 
 class AnalysisService:
-    """Fournit le résultat d'analyse.
+    """Provides the analysis result.
 
-    Pour l'instant, c'est le cas synthétique de démonstration. Le branchement sur le vrai modèle
-    se fera ici, sans toucher au router.
+    This currently returns the synthetic demonstration case. Any future model
+    connection belongs here, leaving the router unchanged.
     """
 
     def get_result(self) -> AnalysisResultRead:

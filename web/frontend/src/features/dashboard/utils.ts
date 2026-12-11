@@ -63,7 +63,7 @@ export async function getPatientPage(query: ListQuery): Promise<PatientPage> {
   return parsed.data
 }
 
-// --- Fenêtre d'import : documents déposés par l'utilisateur (jamais envoyés au serveur) ---
+// --- Import dialog: user-dropped documents are never sent to the server ---
 
 export type ImportEntry = { key: string; file: File }
 
@@ -74,7 +74,7 @@ export type ImportRow = {
   sizeLabel: string
 }
 
-// Extension en minuscules, sans le point ; chaîne vide s'il n'y en a pas.
+// Lowercase extension without the dot, or an empty string when absent.
 export function getFileExtension(fileName: string): string {
   const dot = fileName.lastIndexOf('.')
   return dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase()
@@ -93,7 +93,7 @@ export function splitImportFiles(files: readonly File[]): { accepted: File[]; re
   return { accepted, rejected }
 }
 
-// Même nom, même taille, même date de modification : le même document, déposé deux fois.
+// Same name, size, and modification time identify a duplicate document.
 export function toImportEntry(file: File): ImportEntry {
   return { key: `${file.name}:${file.size}:${file.lastModified}`, file }
 }
@@ -124,14 +124,14 @@ export function formatFileSize(bytes: number): string {
   return `${formatted} ${FILE_SIZE_UNITS[unit]}`
 }
 
-// « 1 000 patients détectés » ; accord au singulier pour un seul patient.
+// Format the detected-patient count with singular wording for one patient.
 export function formatDetectedPatients(count: number): string {
   const noun = count === 1 ? IMPORT_MESSAGES.detectedSingle : IMPORT_MESSAGES.detectedMultiple
   return `${new Intl.NumberFormat(IMPORT_LOCALE).format(count)} ${noun}`
 }
 
-// Progression (0 à 1) de l'analyse simulée après `elapsedMs` : lente jusqu'à la moitié, puis rapide.
-// Deux segments linéaires, bornés à [0, 1].
+// Simulated analysis progress (0–1) after `elapsedMs`: slow first, then fast.
+// Two linear segments clamped to [0, 1].
 export function analysisProgress(elapsedMs: number): number {
   const { durationMs, slowUntilProgress, slowUntilTimeShare } = MOCK_IMPORT.analysis
   const timeShare = Math.min(Math.max(elapsedMs / durationMs, 0), 1)
@@ -142,7 +142,7 @@ export function analysisProgress(elapsedMs: number): number {
   return slowUntilProgress + (1 - slowUntilProgress) * fastShare
 }
 
-// « 412 / 1 000 patients analysés ».
+// Format the analyzed-patient count.
 export function formatAnalysisCount(processed: number, total: number): string {
   const format = new Intl.NumberFormat(IMPORT_LOCALE)
   return `${format.format(processed)} / ${format.format(total)} ${IMPORT_MESSAGES.analysisProcessed}`
@@ -165,7 +165,7 @@ export function describeRejectedFiles(names: readonly string[]): string | null {
   return `${prefix} ${names.join(', ')}`
 }
 
-// Un navigateur qui reçoit un fichier lâché hors d'une zone de dépôt l'ouvre et quitte l'application.
+// Browsers open files dropped outside a drop zone, leaving the app.
 export function preventBrowserDrop(event: { preventDefault: () => void }): void {
   event.preventDefault()
 }

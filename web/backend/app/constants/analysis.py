@@ -4,9 +4,8 @@ ANALYSIS_ROUTER_PREFIX: Final = "/analysis"
 ANALYSIS_ROUTER_TAG: Final = "analysis"
 ANALYSIS_RESULT_PATH: Final = "/result"
 
-# Cas synthétique servi par l'endpoint public : aucune donnée patient, aucune copie de dossier réel.
-# Les valeurs (statuts, catégories, motifs) sont celles de l'échantillon fourni ; les listes vides
-# y sont vides, la forme de leurs éléments n'est donc pas connue.
+# Synthetic case served by the public endpoint; no real patient record is copied.
+# Statuses, categories, and reasons come from the sample; empty arrays do not define item shapes.
 DEMO_ANALYSIS_RESULT: Final = {
     "case_id": "SYN-CASE-001",
     "synthetic": True,

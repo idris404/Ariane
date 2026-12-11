@@ -33,8 +33,8 @@ class PatientService:
         )
 
     async def existing_patient_ids(self, patient_ids: Collection[str]) -> set[str]:
-        """Parmi ces `patient_id`, ceux qui sont des patients. API publique du contexte : les
-        autres contextes (patients synthétiques) s'en servent sans toucher à son repository."""
+        """Return IDs that match existing patients. Public context API:
+        other contexts (synthetic patients) use it without touching its repository."""
         return await self._repository.existing_patient_ids(patient_ids)
 
     async def get_patient(self, patient_id: uuid.UUID) -> PatientRead:

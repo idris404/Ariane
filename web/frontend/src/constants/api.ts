@@ -1,9 +1,9 @@
-// Miroir de backend/app/constants/http.py : toutes les routes métier sont sous /api/v1.
-// L'origine du backend change selon l'environnement : elle vient de NEXT_PUBLIC_API_URL (core/env.ts).
+// Mirrors backend/app/constants/http.py: all business routes are under /api/v1.
+// Backend origin comes from environment-specific NEXT_PUBLIC_API_URL (core/env.ts).
 export const API_V1_PREFIX = '/api/v1'
 
-// Chemins relatifs à API_V1_PREFIX pour l'auth, les signatures et les consultations (apiFetch le préfixe).
-// Les patients gardent le chemin complet : readJson ne préfixe pas.
+// Auth, signature, and consultation paths are relative to API_V1_PREFIX (added by apiFetch).
+// Patient paths stay absolute because readJson adds no prefix.
 export const API_ENDPOINTS = {
   login: '/auth/login',
   logout: '/auth/logout',

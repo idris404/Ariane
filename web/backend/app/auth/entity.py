@@ -4,7 +4,6 @@ from app.core.database import Base
 
 
 class AccessToken(SQLAlchemyBaseAccessTokenTableUUID, Base):
-    """Table `accesstoken` : une ligne par session ouverte (jeton opaque, user_id, created_at).
+    """Table `accesstoken`: one row per open session (opaque token, user_id, created_at).
 
-    Supprimer la ligne révoque la session.
-    """
+    Deleting the line revokes the session."""
