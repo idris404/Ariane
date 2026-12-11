@@ -20,7 +20,7 @@ DATES = ("2021-04-01", "2022-04-01", "2023-04-01", "2024-04-01")
 
 
 def series(patient_id: str, profile: str, varying: int, tests: int = 4) -> list[dict[str, str]]:
-    """`tests` prélèvements dont les `varying` premiers antigènes varient (100, 600, 100, 600)."""
+    """`tests` samples whose first `varying` antigens vary (100, 600, 100, 600)."""
     rows = []
     for index, test_date in enumerate(DATES[:tests]):
         row = {"patient_id": patient_id, "graft_date": "2020-01-01", "test_date": test_date}

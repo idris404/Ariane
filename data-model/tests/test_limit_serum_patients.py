@@ -32,7 +32,7 @@ class LimitSerumPatientsTests(unittest.TestCase):
 
         self.assertEqual(removed, ["P-A4", "P-A3"])
         self.assertEqual(patient_ids(result), ["P-A1", "P-C1", "P-A2", "P-C2"])
-        # Toutes les lignes d'un patient retiré partent avec lui.
+        # All lines of a withdrawn patient leave with him.
         self.assertEqual(len(result), 4 * 2)
 
     def test_fluctuating_patients_are_never_removed(self) -> None:

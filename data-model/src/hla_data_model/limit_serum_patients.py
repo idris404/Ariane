@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Limite le nombre de patients de ``serum_test_history.csv``.
+"""Limit the patient count in ``serum_test_history.csv``.
 
-Le générateur produit mille patients ; l'application y ajoute son patient mis en avant (constant,
-backend ``constants/featured_patient.py``). Pour que le total reste de mille, ce script retire les
-derniers patients constants (``A``) du fichier jusqu'à la cible, hors patients de démonstration
-dotés d'un historique : 999 patients ici, plus le patient mis en avant, font 1 000. Les patients
-fluctuants (``C``) ne sont jamais retirés, de sorte que leur nombre ne change pas. Déterministe et
-rejouable : à la cible ou en dessous, il ne fait rien.
+The application adds one featured constant-profile patient to the generated
+dataset. This script removes the last unprotected profile A patients to keep
+999 in the CSV and 1,000 in the application. Patients with demo event histories
+and fluctuating profile C patients are retained. The operation is deterministic
+and does nothing when the target count is already met.
 
     PYTHONPATH=src python3 -m hla_data_model.limit_serum_patients [--patients 999]
 """
@@ -24,8 +23,8 @@ DEFAULT_PATIENT_TARGET = 999
 
 CONSTANT = "A"
 
-# Patients de démonstration dotés d'un historique d'événements
-# (backend `constants/patient_history.py`) : ils restent dans le fichier.
+# Demo patients with event histories remain in the file.
+# See backend `constants/patient_history.py`.
 PROTECTED_PATIENT_IDS = frozenset(
     {
         "HIS-00055", "SYN-0038", "HIS-00355", "HIS-00073", "HIS-00407",
@@ -37,7 +36,7 @@ Row = dict[str, str]
 
 
 def patient_ids(rows: Sequence[Row]) -> list[str]:
-    """Les `patient_id` dans l'ordre du fichier, sans doublon."""
+    """The `patient_id` in file order, without duplicates."""
     return list(dict.fromkeys(row["patient_id"] for row in rows))
 
 
@@ -46,7 +45,7 @@ def limit_patients(
     target: int,
     protected: frozenset[str] = PROTECTED_PATIENT_IDS,
 ) -> tuple[list[Row], list[str]]:
-    """Les lignes d'au plus `target` patients, et les `patient_id` retirés (derniers d'abord)."""
+    """Return rows for at most `target` patients and removed IDs, last first."""
     ordered = patient_ids(rows)
     surplus = len(ordered) - target
     if surplus <= 0:

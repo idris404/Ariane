@@ -1,26 +1,14 @@
 #!/usr/bin/env python3
-"""Historique longitudinal synthétique de tests sériques.
+"""Generate synthetic longitudinal serum test history.
 
-Les résultats produits servent à des expérimentations techniques et à des
-démonstrations. Ce ne sont pas des mesures biologiques cliniques.
+These values support technical demonstrations, not clinical measurements.
+The generator reads the first 1,000 rows with ``date_greffe_actuelle`` from
+``data/patients_synthetiques_v3.csv`` and retains each stable ``patient_id``.
+It copies the transplant date to ``graft_date`` and simulates all five antigens.
 
-Fichier source observé
-----------------------
-Le générateur lit ``data/patients_synthetiques_v3.csv``, conserve les mille
-premières lignes possédant une ``date_greffe_actuelle`` et utilise leur
-``patient_id`` stable.
-
-Aucune valeur de B12, B13, DR53, DR51 ou DQ10 n'est présente. La date de
-greffe utilisée est donc ``date_greffe_actuelle``, recopiée en sortie dans
-``graft_date``. Les cinq antigènes sont simulés de bout en bout.
-
-Règles de calendrier
----------------------
-Un test est créé pour chaque année civile entre l'année de greffe et
-l'année de ``END_DATE``, incluses. La date est tirée dans cette année, puis
-bornée : pas avant la greffe pour la première année, pas après ``END_DATE``
-pour la dernière. Un patient dont la greffe est postérieure à ``END_DATE``
-ne reçoit aucun test.
+One test is generated for each calendar year from transplant through ``END_DATE``.
+The first date cannot precede transplant, and the last cannot exceed ``END_DATE``.
+Patients transplanted after ``END_DATE`` receive no tests.
 """
 
 from __future__ import annotations
@@ -34,7 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 # ---------------------------------------------------------------------------
-# Paramètres de génération. Modifier ces constantes, pas le reste du script.
+# Generation settings. Change these constants, not the rest of the script.
 # ---------------------------------------------------------------------------
 
 PATIENT_LIMIT = 1000
@@ -42,15 +30,14 @@ END_DATE = "2026-11-14"
 RANDOM_SEED = 42
 POSITIVITY_THRESHOLD = 500
 
-# Parts des trois profils. La somme doit valoir 100.
-# Défaut de démonstration, sans signification clinique.
+# Profile shares must total 100. Demo defaults have no clinical meaning.
 PROFILE_DISTRIBUTION = {
-    "A": 71.4,  # 714 cas simples sur la cohorte sérique de démonstration
-    "B": 18.6,  # fluctuations partielles : 1 ou 2 antigènes évoluent
-    "C": 10.0,  # très fluctuant : 3 antigènes sautent, 2 restent fixes
+    "A": 71.4,  # 714 constant cases in the serum demo cohort
+    "B": 18.6,  # partial fluctuation: 1 or 2 antigens vary
+    "C": 10.0,  # high fluctuation: 3 antigens vary, 2 remain constant
 }
 
-# Nombre d'antigènes autorisés à changer, selon le profil.
+# Number of antigens allowed to vary by profile.
 FLUCTUATING_ANTIGEN_COUNTS = {
     "A": (0, 0),
     "B": (1, 2),
@@ -59,20 +46,18 @@ FLUCTUATING_ANTIGEN_COUNTS = {
 
 ANTIGENS = ("B12", "B13", "DR53", "DR51", "DQ10")
 
-# Échelle synthétique de type MFI. Le statut positif/négatif est indépendant
-# du profil : seule la comparaison au seuil compte.
+# Synthetic MFI-like scale. Positive status depends only on the threshold.
 MFI_MIN = 0
 MFI_MAX = 15_000
 P_INITIAL_POSITIVE = 0.40
 
-# Pas d'une année sur l'autre pour un antigène du profil B.
+# Yearly step for an antigen in profile B.
 RELATIVE_STEP = (0.10, 0.40)
 ABSOLUTE_STEP_MIN = 80
 ABSOLUTE_STEP_MAX = 1_200
 
-# Profil C : chaque année est retirée sur une échelle large, sans dérive.
-# Un antigène instable passe de 0 ou d'une valeur négative à un positif
-# élevé, pour que l'écart d'une année à l'autre soit net.
+# Profile C: each year is sampled independently across a wide range.
+# An unstable antigen moves between zero or negative and high positive values.
 C_ZERO_PROBABILITY = 0.15
 C_NEGATIVE_PROBABILITY = 0.35
 C_HIGH_MAX = 12_000
@@ -90,7 +75,7 @@ PROFILE_COLUMN = "profile"
 
 
 def colonne_output(antigene: str) -> str:
-    """Colonne binaire : 1 si l'antigène atteint le seuil, 0 sinon."""
+    """Binary column: 1 if the antigen reaches the threshold, 0 otherwise."""
     return f"{antigene}_output"
 
 
@@ -110,7 +95,7 @@ PROFILE_LABELS = {
 
 
 def valider_configuration() -> date:
-    """Contrôle les constantes avant tout tirage aléatoire."""
+    """Check the constants before any random draw."""
     if PATIENT_LIMIT < 0:
         raise ValueError("PATIENT_LIMIT doit être positif ou nul.")
     if not 0 <= P_INITIAL_POSITIVE <= 1:
@@ -149,7 +134,7 @@ def valider_configuration() -> date:
 
 
 def comptes_profils(nombre_patients: int) -> dict[str, int]:
-    """Convertit les pourcentages en effectifs entiers (méthode du plus fort reste)."""
+    """Converts percentages to whole numbers (largest remainder method)."""
     bruts = {profil: nombre_patients * part / 100 for profil, part in PROFILE_DISTRIBUTION.items()}
     comptes = {profil: math.floor(valeur) for profil, valeur in bruts.items()}
     reste = nombre_patients - sum(comptes.values())
@@ -171,7 +156,7 @@ def attribuer_profils(nombre_patients: int, rng: random.Random) -> list[str]:
 
 
 def fenetres_annuelles(greffe: date, fin_suivi: date) -> list[tuple[date, date]]:
-    """Une fenêtre inclusive par année civile, coupée par la greffe et la date limite."""
+    """Return inclusive yearly windows bounded by transplant and the cutoff date."""
     if greffe > fin_suivi:
         return []
     fenetres = []
@@ -196,7 +181,7 @@ def clamper(valeur: int) -> int:
 
 
 def valeur_initiale(rng: random.Random) -> int:
-    """Tire un niveau de départ positif ou négatif, indépendamment du profil."""
+    """Draw a positive or negative starting value independently of profile."""
     if rng.random() < P_INITIAL_POSITIVE:
         exposant = rng.uniform(math.log(POSITIVITY_THRESHOLD), math.log(MFI_MAX))
         return clamper(max(POSITIVITY_THRESHOLD, int(round(math.exp(exposant)))))
@@ -209,14 +194,14 @@ def valeur_initiale(rng: random.Random) -> int:
 
 
 def amplitude(valeur: int, rng: random.Random) -> int:
-    """Pas annuel visible. Le plancher est lui-même tiré, pour éviter un pas fixe."""
+    """Draw a visible annual step with a randomized minimum."""
     relatif = int(abs(valeur) * rng.uniform(*RELATIVE_STEP))
     plancher = rng.randint(ABSOLUTE_STEP_MIN, ABSOLUTE_STEP_MIN * 3)
     return min(ABSOLUTE_STEP_MAX, max(plancher, relatif))
 
 
 def pas_suivant(valeur: int, rng: random.Random) -> int:
-    """Avance ou recule d'un pas visible, en restant dans l'échelle synthétique."""
+    """Move forward or backward by one visible step, remaining within the synthetic scale."""
     signe = rng.choice((-1, 1))
     pas = amplitude(valeur, rng)
     suivant = clamper(valeur + signe * pas)
@@ -242,11 +227,10 @@ def generer_serie(
     *,
     fluctue: bool,
 ) -> list[int]:
-    """Série annuelle d'un antigène stable ou en dérive lente.
+    """Return a stable or slowly drifting annual antigen series.
 
-    Un antigène constant répète exactement sa valeur initiale. Un antigène
-    du profil B change par petits pas, au moins une fois dès qu'il existe
-    deux tests.
+    A constant antigen repeats its initial value. Profile B changes in small
+    steps at least once when there are two or more tests.
     """
     if not fluctue or nombre_tests == 1:
         return [baseline] * nombre_tests
@@ -265,7 +249,7 @@ def generer_serie(
 
 
 def valeur_tres_fluctuante(rng: random.Random) -> int:
-    """Une mesure isolée du profil C : zéro, négatif, ou positif sur une échelle large."""
+    """An isolated measurement of the C profile: zero, negative, or positive on a broad scale."""
     tirage = rng.random()
     if tirage < C_ZERO_PROBABILITY:
         return 0
@@ -276,7 +260,7 @@ def valeur_tres_fluctuante(rng: random.Random) -> int:
 
 
 def serie_assez_variable(valeurs: list[int]) -> bool:
-    """L'écart est large et, dès trois tests, le seuil est franchi dans les deux sens."""
+    """The gap is wide and, after three tests, the threshold is crossed in both directions."""
     if len(set(valeurs)) <= 1 or max(valeurs) - min(valeurs) < C_MIN_RANGE:
         return False
     if len(valeurs) < 3:
@@ -287,10 +271,9 @@ def serie_assez_variable(valeurs: list[int]) -> bool:
 
 
 def serie_tres_fluctuante(nombre_tests: int, rng: random.Random) -> list[int]:
-    """Retire chaque année indépendamment, sur toute l'échelle du profil C.
+    """Sample each year independently across the full profile C range.
 
-    Contrairement au profil B, il n'y a pas de petit pas d'une année sur
-    l'autre : la valeur peut passer de 0 à plusieurs milliers.
+    Unlike profile B, values may jump from zero to several thousand.
     """
     if nombre_tests == 1:
         return [valeur_tres_fluctuante(rng)]
@@ -337,11 +320,10 @@ def charger_patients() -> pd.DataFrame:
 
 
 def generer_historique(patients: pd.DataFrame, fin_suivi: date, rng: random.Random) -> pd.DataFrame:
-    """Construit une ligne par patient et par année de suivi.
+    """Constructs a line per patient and per year of follow-up.
 
-    L'ordre de tirage est fixe : profils, puis patients dans l'ordre du fichier,
-    puis dates, antigènes fluctuants et séries dans l'ordre de ``ANTIGENS``.
-    """
+    The drawing order is fixed: profiles, then patients in the order of the file,
+    then dates, fluctuating antigens and series in the order of ``ANTIGENS``."""
     profils = attribuer_profils(len(patients), rng)
     lignes: list[dict[str, object]] = []
 
@@ -375,7 +357,7 @@ def generer_historique(patients: pd.DataFrame, fin_suivi: date, rng: random.Rand
             for antigene in ANTIGENS:
                 valeur = series[antigene][index]
                 ligne[antigene] = valeur
-                # 1 au seuil ou au-dessus, 0 en dessous. Indépendant du profil.
+                # 1 at or above the threshold, 0 below; independent of profile.
                 ligne[colonne_output(antigene)] = int(valeur >= POSITIVITY_THRESHOLD)
             lignes.append(ligne)
 
@@ -388,7 +370,7 @@ def generer_historique(patients: pd.DataFrame, fin_suivi: date, rng: random.Rand
 
 
 def verifier(historique: pd.DataFrame, patients: pd.DataFrame, fin_suivi: date) -> dict[str, int]:
-    """Recontrôle le CSV produit, sans refaire confiance à la génération."""
+    """Rechecks the CSV produced, without trusting the generation again."""
     erreurs: list[str] = []
     if list(historique.columns) != list(OUTPUT_COLUMNS):
         erreurs.append("Les colonnes de sortie ne respectent pas le format demandé.")
@@ -442,8 +424,8 @@ def verifier(historique: pd.DataFrame, patients: pd.DataFrame, fin_suivi: date) 
     patients_traites = int(historique["patient_id"].nunique())
     if patients_traites + patients_sans_test != len(patients):
         erreurs.append("Le nombre de patients traités ne correspond pas à la sélection.")
-    # Un patient greffé après la date limite a un profil, mais aucune ligne.
-    # Tant qu'aucun patient n'est dans ce cas, les effectifs doivent être exacts.
+    # Patients transplanted after the cutoff have a profile but no output rows.
+    # When all patients have tests, observed and expected counts must match.
     if patients_sans_test == 0 and observes != attendus:
         erreurs.append(f"Répartition observée {observes}, attendue {attendus}.")
 
@@ -541,7 +523,7 @@ def main() -> None:
     fin_suivi = valider_configuration()
     source = pd.read_csv(SOURCE_CSV, usecols=[SOURCE_ID_COLUMN])
     patients = charger_patients()
-    # Un seul flux, consommé dans l'ordre documenté par generer_historique.
+    # One random stream, consumed in the order documented by generer_historique.
     rng = random.Random(RANDOM_SEED)
     historique = generer_historique(patients, fin_suivi, rng)
     controles = verifier(historique, patients, fin_suivi)
