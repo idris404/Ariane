@@ -10,7 +10,7 @@ from app.patients.dependencies import get_patient_service
 from app.patients.schemas import PatientListQuery, PatientRead
 from app.patients.services import PatientService
 
-# Données de santé : toutes les routes du contexte exigent une session valide.
+# Health Data: All context routes require a valid session.
 router = APIRouter(
     prefix=PATIENTS_ROUTER_PREFIX,
     tags=[PATIENTS_ROUTER_TAG],
@@ -24,10 +24,9 @@ async def list_patients(
     query: Annotated[PatientListQuery, Query()],
     service: PatientService = Depends(get_patient_service),
 ) -> Page[PatientRead]:
-    """Liste paginée, chaque patient avec ses tests sériques et son historique.
+    """Paginated list, each patient with their serum tests and history.
 
-    Recherche (`search`), filtres, tri (`sort_by`, `sort_order`) : côté serveur.
-    """
+    Search (`search`), filters, sorting (`sort_by`, `sort_order`): server side."""
     return await service.list_patients(query)
 
 
@@ -37,7 +36,7 @@ async def list_patients(
     responses={status.HTTP_404_NOT_FOUND: {"description": "Patient not found."}},
 )
 async def get_patient(
-    # `{id}` : l'UUID du patient. Pas `patient_id`, qui est son identifiant fonctionnel (« HIS-00355 »).
+    # `{id}`: the patient's UUID. Not `patient_id`, which is its functional identifier (“HIS-00355”).
     patient_uuid: Annotated[uuid.UUID, Path(alias="id")],
     service: PatientService = Depends(get_patient_service),
 ) -> PatientRead:

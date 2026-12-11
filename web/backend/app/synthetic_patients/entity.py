@@ -10,21 +10,19 @@ from app.constants.synthetic_patients import CATEGORY_MAX_LENGTH, SYNTHETIC_PATI
 from app.core.database import Base
 from app.patients.entity import GenderColumn, Patient
 
-# Colonne catégorielle (statut, type, libellé) et texte libre (listes de dates, d'HLA, …).
+# Categorical column (status, type, description) and free text (lists of dates, HLA, etc.).
 Category = Annotated[str, mapped_column(String(CATEGORY_MAX_LENGTH))]
 FreeText = Annotated[str, mapped_column(Text)]
 
 
 class SyntheticPatient(Base):
-    """Table `patients_synthetiques` : une ligne du CSV `patients_synthetiques_v3.csv`.
+    """Table `patients_synthetiques`: a row from the CSV `patients_synthetiques_v3.csv`.
 
-    Mêmes colonnes que le CSV, dans le même ordre, plus `id` (clé primaire technique) et
-    `created_at`. `patient_id` est la colonne `patient_id` du CSV et la clé étrangère vers
-    `patients.patient_id` (pas vers `patients.id`) : un patient peut avoir plusieurs patients
-    synthétiques, donc `patient_id` n'est pas unique ici. Les colonnes préfixées par `_` sont les
-    vérités terrain du générateur (résultats à retrouver), pas des données d'entrée.
-    Non nullable = colonne toujours renseignée dans le CSV ; nullable = parfois vide.
-    """
+    Same columns as the CSV, in the same order, plus `id` (technical primary key) and
+    `created_at`. `patient_id` is the `patient_id` column of the CSV and the foreign key to
+    `patients.patient_id` (not to `patients.id`): a patient can have several synthetic patients, so `patient_id` is not unique here. Columns prefixed with `_` are the
+    ground truths of the generator (results to be found), not input data.
+    Non-nullable = column always populated in the CSV; nullable = sometimes empty."""
 
     __tablename__ = SYNTHETIC_PATIENTS_TABLE_NAME
 
@@ -34,14 +32,14 @@ class SyntheticPatient(Base):
     )
 
     # --- Identification ---
-    # Supprimer un patient supprime ses patients synthétiques (côté base).
+    # Deleting a patient deletes its synthetic patients (database side).
     patient_id: Mapped[str] = mapped_column(
         String(PATIENT_CODE_MAX_LENGTH),
         ForeignKey(f"{PATIENTS_TABLE_NAME}.patient_id", ondelete="CASCADE"),
         index=True,
     )
-    # `lazy="raise"` : en asynchrone, un accès implicite échouerait de façon obscure. On charge
-    # explicitement (`selectinload`) ou on ne touche pas à la relation.
+    # `lazy="raise"`: In async code, implicit access would fail in an obscure way. We load
+    # explicitly (`selectinload`) or we do not touch the relationship.
     patient: Mapped[Patient] = relationship(lazy="raise")
     jeu: Mapped[Category]
     synthetic: Mapped[bool]
@@ -50,7 +48,7 @@ class SyntheticPatient(Base):
     age: Mapped[int | None]
     sexe: Mapped[GenderColumn]
 
-    # --- HLA du receveur ---
+    #--- HLA of recipient ---
     hla_a: Mapped[Category]
     hla_b: Mapped[Category]
     hla_dr: Mapped[Category]
@@ -78,13 +76,13 @@ class SyntheticPatient(Base):
     transfusion_produits: Mapped[Category | None]
     transfusion_dates: Mapped[FreeText | None]
 
-    # --- Greffes antérieures ---
+    #--- Previous transplants ---
     greffe_anterieure_statut: Mapped[Category]
     greffe_anterieure_nombre: Mapped[int | None]
     greffes_anterieures: Mapped[FreeText | None]
     antecedent_rejet: Mapped[Category]
 
-    # --- Antécédents ---
+    #--- Background ---
     diabete_statut: Mapped[Category]
     diabete_type: Mapped[Category | None]
     diabete_date: Mapped[date | None]
@@ -111,7 +109,7 @@ class SyntheticPatient(Base):
     suspicion_rejet_date: Mapped[date | None]
     suspicion_rejet_motif: Mapped[Category | None]
 
-    # --- Vérités terrain du générateur (colonnes `_…` du CSV) ---
+    #--- Generator ground truths (CSV columns `_…`) ---
     _issue_statut: Mapped[Category]
     _rejet_1an: Mapped[bool | None]
     _type_rejet: Mapped[Category | None]

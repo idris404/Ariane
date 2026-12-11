@@ -11,15 +11,14 @@ from app.users.entity import User
 
 
 class PatientSignature(Base):
-    """Table `patient_signatures` : la validation d'un cas simple par un soignant.
+    """Table `patient_signatures`: validation of a simple case by a caregiver.
 
-    Une signature par patient (`patient_id` unique) ; elle ne s'annule pas. `signed_by` et
-    `signed_at` assurent la traçabilité.
+    One signature per patient (unique `patient_id`); it does not cancel itself. `signed_by` and
+    `signed_at` ensure traceability.
 
-    `patient_id` (« HIS-00355 ») n'est pas une clé étrangère : `seed --reset` supprime et recrée
-    `patients`, et une saisie de soignant doit survivre à ce reset. Le `patient_id` est stable
-    d'un seed à l'autre, la signature retrouve donc son patient.
-    """
+    `patient_id` ("HIS-00355") is not a foreign key: `seed --reset` deletes and recreates
+    `patients`, and a caregiver entry must survive this reset. The `patient_id` is stable
+    from one seed to another, the signature therefore finds its patient."""
 
     __tablename__ = PATIENT_SIGNATURES_TABLE_NAME
 

@@ -1,4 +1,4 @@
-"""Requête de la file « À consulter » (profil fluctuant, paginée), sur SQLite en mémoire."""
+"""Query from the “To be consulted” queue (fluctuating profile, paginated), on SQLite in memory."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -42,7 +42,7 @@ async def session() -> AsyncIterator[AsyncSession]:
             ]
         )
         session.add(make_patient(patient_id="P-NO-TEST"))
-        # Un cas fluctuant déjà signé reste consultable : la signature ne le concerne pas.
+        # A fluctuating case that has already been signed remains viewable: the signature does not concern it.
         session.add(PatientSignature(patient_id="P-C-0", signed_by=SIGNER))
         await session.commit()
         yield session

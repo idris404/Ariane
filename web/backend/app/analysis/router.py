@@ -13,5 +13,5 @@ router = APIRouter(prefix=ANALYSIS_ROUTER_PREFIX, tags=[ANALYSIS_ROUTER_TAG])
 
 @router.get(ANALYSIS_RESULT_PATH, response_model=AnalysisResultRead)
 async def get_result(service: AnalysisService = Depends()) -> AnalysisResultRead:
-    """Résultat d'analyse. Route publique : pas de session requise, données synthétiques seulement."""
+    """Analysis result. Public route: no session required, synthetic data only."""
     return service.get_result()

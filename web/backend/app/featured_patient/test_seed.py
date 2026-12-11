@@ -36,7 +36,7 @@ def age_on(day: date, birth: date) -> int:
 
 def test_the_featured_patient_is_28_and_opens_every_list_sorted_by_patient_id() -> None:
     assert age_on(date(2026, 11, 15), FEATURED_PATIENT.birth) == 28
-    # Les patients du CSV sont « HIS-… » et « SYN-… » : « DEMO-… » se classe avant eux.
+    # The CSV patients are “HIS-…” and “SYN-…”: “DEMO-…” ranks before them.
     assert FEATURED_PATIENT.patient_id < "HIS-00001"
     assert FEATURED_PATIENT.patient_id < "SYN-0001"
 
@@ -51,7 +51,7 @@ def test_the_patient_row_has_the_identity_and_a_stable_id() -> None:
 
 
 def test_the_featured_patient_belongs_to_the_sign_queue() -> None:
-    # La file « À signer » liste les profils constants : il y figure, en tête (tri par `patient_id`).
+    # The “To be signed” queue lists the constant profiles: it is there at the top (sorted by `patient_id`).
     assert FEATURED_PATIENT.profile == SIGN_QUEUE_PROFILE == SerumProfile.CONSTANT
 
 
@@ -66,7 +66,7 @@ def test_the_serum_follow_up_is_constant_with_outputs_from_the_threshold() -> No
         assert row["id"] == serum_test_uuid_for(FEATURED_PATIENT.patient_id, row["test_date"])
         for antigen in ANTIGENS:
             assert row[f"{antigen}_output"] == int(row[antigen] >= SERUM_POSITIVE_THRESHOLD)
-    # Constant : aucun antigène ne varie d'un prélèvement à l'autre.
+    # Constant: no antigen varies from one sample to another.
     for antigen in ANTIGENS:
         assert len({row[antigen] for row in rows}) == 1
 

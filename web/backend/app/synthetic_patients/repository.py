@@ -12,7 +12,7 @@ from app.constants.synthetic_patients import SyntheticPatientSortField
 from app.core.search import contains, equals_ignoring_case
 from app.synthetic_patients.entity import SyntheticPatient
 
-# Tri : liste blanche. Le client envoie un `SyntheticPatientSortField`, jamais un nom de colonne.
+# Sort: whitelist. The client sends a `SyntheticPatientSortField`, never a column name.
 SORT_COLUMNS: dict[SyntheticPatientSortField, InstrumentedAttribute] = {
     SyntheticPatientSortField.PATIENT_ID: SyntheticPatient.patient_id,
     SyntheticPatientSortField.DATE_REFERENCE: SyntheticPatient.date_reference,
@@ -29,7 +29,7 @@ SORT_COLUMNS: dict[SyntheticPatientSortField, InstrumentedAttribute] = {
 
 @dataclass(frozen=True)
 class SyntheticPatientCriteria:
-    """Ce que le repository sait interroger (pas un schéma Pydantic : il ignore le HTTP)."""
+    """What the repository knows how to query (not a Pydantic schema: it ignores HTTP)."""
 
     sort_by: SyntheticPatientSortField
     sort_order: SortOrder
@@ -68,7 +68,7 @@ class SyntheticPatientRepository:
         self._session = session
 
     async def find(self, criteria: SyntheticPatientCriteria) -> tuple[list[SyntheticPatient], int]:
-        """Une page de patients synthétiques et le total de ceux qui correspondent aux filtres."""
+        """A page of synthetic patients and the total of those matching the filters."""
         conditions = _conditions(criteria)
 
         total = await self._session.scalar(
@@ -87,10 +87,9 @@ class SyntheticPatientRepository:
         return list(rows), total or 0
 
     async def add_many_ignoring_existing(self, values: Sequence[Mapping[str, object]]) -> int:
-        """Insère ceux dont l'id est absent ; renvoie le nombre réellement insérés.
+        """Inserts those whose id is missing; returns the number actually inserted.
 
-        Leur `patient_id` doit être celui d'un patient existant (clé étrangère).
-        """
+        Their `patient_id` must be that of an existing patient (foreign key)."""
         result = await self._session.execute(
             insert(SyntheticPatient).values(list(values)).on_conflict_do_nothing()
         )

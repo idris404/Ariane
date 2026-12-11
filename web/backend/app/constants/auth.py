@@ -4,20 +4,20 @@ from typing import Final
 PASSWORD_MIN_LENGTH: Final = 12
 PASSWORD_MAX_LENGTH: Final = 256
 
-# Hachage Argon2id : 64 MiB de mémoire, 3 itérations, 4 voies de parallélisme
+# Argon2id hashing: 64 MiB of memory, 3 iterations, 4 parallel lanes
 ARGON2_TIME_COST: Final = 3
 ARGON2_MEMORY_COST_KIB: Final = 64 * 1024
 ARGON2_PARALLELISM: Final = 4
 
-# Session : jeton opaque stocké en base, transporté par un cookie HttpOnly
+# Session: opaque token stored in the database, transported by an HttpOnly cookie
 SESSION_LIFETIME_SECONDS: Final = 7 * 24 * 60 * 60
 SESSION_COOKIE_NAME: Final = "ariane_session"
 SESSION_COOKIE_PATH: Final = "/"
 SESSION_COOKIE_HTTPONLY: Final = True
 SESSION_COOKIE_SAMESITE: Final = "lax"
 
-# Code d'erreur renvoyé à la connexion : le même pour un email inconnu, un mauvais mot de passe
-# ou un compte désactivé (pas d'énumération de comptes).
+# Error code returned at connection: the same for an unknown email, bad password
+# or a disabled account (no account enumeration).
 INVALID_CREDENTIALS_CODE: Final = "LOGIN_BAD_CREDENTIALS"
 
 # Routes

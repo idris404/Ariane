@@ -42,7 +42,7 @@ pytestmark = pytest.mark.anyio
 
 ROWS = 4
 HISTORY_ROWS = len(DEMO_PATIENTS) * len(HISTORY_EVENTS)
-# Ce que l'étape `featured` insère : le patient mis en avant, ses tests sériques et son historique.
+# What step `featured` inserts: the highlighted patient, their serum tests and their history.
 FEATURED_REPORT = FeaturedSeedReport(
     patients=1, serum_tests=len(FEATURED_PATIENT.serum_tests), history=len(FEATURED_PATIENT.events)
 )
@@ -105,7 +105,7 @@ def serum_row(patient_id: str, test_date: str = "2017-12-09") -> dict[str, str]:
 
 @pytest.fixture
 def serum_csv(tmp_path: Path) -> Path:
-    # P-0 existe après l'étape patients ; ABSENT n'a pas de patient.
+    # P-0 exists after the patients stage; ABSENT has no patients.
     return write_seed_csv(
         tmp_path / "serum.csv",
         [serum_row("P-0"), serum_row("ABSENT", test_date="2018-01-01")],
@@ -136,8 +136,8 @@ async def test_the_full_seed_creates_the_patients_then_their_synthetic_patients(
     )
     assert report.featured_patient == FEATURED_REPORT
     assert report.users == UserSeedReport(created=True)
-    # Chaque patient synthétique pointe, par `patient_id`, vers un patient créé par la première étape
-    # (le patient mis en avant n'a pas de patient synthétique : il ne vient pas du CSV).
+    # Each synthetic patient points, by `patient_id`, to a patient created by the first step
+    # (the patient highlighted does not have a synthetic patient: they do not come from the CSV).
     created = {v["patient_id"] for v in patients.stored.values()} - {FEATURED_PATIENT.patient_id}
     assert {v["patient_id"] for v in synthetic.stored.values()} == created
     assert {v["patient_id"] for v in serum.stored.values()} == {"P-0", FEATURED_PATIENT.patient_id}
@@ -246,7 +246,7 @@ async def test_a_patient_set_limits_the_patients_and_what_hangs_from_them(
 
     assert first.patients == PatientSeedReport(read=2, inserted=2, skipped=ROWS - 2)
     assert {v["patient_id"] for v in patients.stored.values()} == wanted
-    # Les patients synthétiques suivent : ceux dont le patient n'existe pas sont écartés.
+    # Synthetic patients follow: those whose patient does not exist are discarded.
     assert second.synthetic_patients == SyntheticSeedReport(
         read=ROWS, inserted=2, without_patient=ROWS - 2
     )
@@ -371,8 +371,8 @@ def test_a_stage_that_did_not_run_is_not_reported() -> None:
     assert describe(SeedReport(None, None)) == []
 
 
-# --- schéma obsolète et --reset ------------------------------------------------------------
-# Pas d'outil de migration : `create_all` ne modifie pas une table qui existe déjà.
+#--- obsolete schema and --reset ------------------------------------------------------------
+# No migration tool: `create_all` does not modify a table that already exists.
 
 
 async def outdated_tables(*statements: str, create_current: bool = False) -> list[str]:
@@ -396,7 +396,7 @@ async def test_tables_matching_the_entities_are_up_to_date() -> None:
 
 
 async def test_a_table_created_before_a_column_was_added_is_detected() -> None:
-    # `patients` d'avant `patient_id` : `create_all` ne la modifierait pas.
+    # `patients` before `patient_id`: `create_all` would not modify it.
     old_patients = "create table patients (id char(32) primary key, firstname varchar(100))"
 
     assert await outdated_tables(old_patients) == ["patients"]

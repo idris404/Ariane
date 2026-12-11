@@ -15,7 +15,7 @@ def an_entity() -> SyntheticPatient:
 
 
 def test_the_read_schema_exposes_exactly_the_columns_of_the_table() -> None:
-    # Garde-fou : ajouter une colonne à l'entité sans l'ajouter au schéma (ou l'inverse) échoue ici.
+    # Guardrail: adding a column to the entity without adding it to the schema (or vice versa) fails here.
     exposed = {field.alias or name for name, field in SyntheticPatientRead.model_fields.items()}
 
     assert exposed == {column.name for column in SyntheticPatient.__table__.columns}
@@ -36,7 +36,7 @@ def test_the_read_schema_can_be_built_from_python_names_too() -> None:
 
 
 def test_the_read_schema_never_holds_a_foreign_object() -> None:
-    # Pas de relation (`patient`) dans la sortie : seulement des colonnes.
+    # No relationship (`patient`) in the output: only columns.
     assert "patient" not in SyntheticPatientRead.model_fields
 
 

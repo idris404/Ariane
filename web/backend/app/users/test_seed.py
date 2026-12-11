@@ -84,7 +84,7 @@ async def test_replaying_the_seed_changes_nothing(
 async def test_an_existing_account_keeps_its_own_password(
     manager: UserManager, valid_password: str
 ) -> None:
-    # Même email, autre mot de passe : le seed ne doit ni l'écraser ni le remplacer.
+    # Same email, different password: the seed must neither overwrite nor replace it.
     other_password = "q" * PASSWORD_MIN_LENGTH
     await manager.create(UserCreate(email=DEMO_EMAIL, password=other_password), safe=True)
 
@@ -95,12 +95,12 @@ async def test_an_existing_account_keeps_its_own_password(
     assert await manager.authenticate_with_email(DEMO_EMAIL, valid_password) is None
 
 
-# --- lecture du compte dans l'environnement (web/.env) -------------------------------------
+#--- reading the account in the environment (web/.env) --------------------------------------
 
 
 @pytest.fixture
 def no_env_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ni web/.env ni le fichier de la machine : seules les variables posées par le test comptent."""
+    """Neither web/.env nor the machine file: only variables set by the test apply."""
     monkeypatch.setitem(SeedSettings.model_config, "env_file", None)
     monkeypatch.delenv("SEED_USER_EMAIL", raising=False)
     monkeypatch.delenv("SEED_USER_PASSWORD", raising=False)
@@ -123,7 +123,7 @@ def test_the_demo_account_is_read_from_the_environment(
 def test_a_missing_variable_stops_the_seed_with_a_clear_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("SEED_USER_EMAIL", DEMO_EMAIL)  # le mot de passe manque
+    monkeypatch.setenv("SEED_USER_EMAIL", DEMO_EMAIL)  # password is missing
 
     with pytest.raises(SeedError, match="SEED_USER_PASSWORD"):
         load_demo_user()

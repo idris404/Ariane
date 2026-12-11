@@ -1,6 +1,6 @@
 class AppError(Exception):
-    """Base des erreurs métier. Leur conversion en code HTTP est faite dans `main.py`."""
+    """Basis of business errors. Their conversion to HTTP code is done in `main.py`."""
 
 
 class SeedError(AppError):
-    """Le CSV à ingérer est inutilisable. Le message ne contient jamais de valeur du fichier."""
+    """The CSV to be ingested is unusable. The message never contains a file value."""

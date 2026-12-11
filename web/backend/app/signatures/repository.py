@@ -13,7 +13,7 @@ from app.signatures.exceptions import PatientAlreadySignedError
 
 
 def _eligible_conditions() -> list[ColumnElement[bool]]:
-    """Un cas synthétique pas encore signé avec un profil sérique constant."""
+    """An unsigned synthetic case with a constant serum profile."""
     return [
         exists().where(
             SerumTest.patient_id == Patient.patient_id, SerumTest.profile == SIGN_QUEUE_PROFILE
@@ -44,7 +44,7 @@ class SignatureRepository:
         return total or 0
 
     async def add(self, patient_id: str, user_id: uuid.UUID) -> PatientSignature:
-        """Enregistre la signature. Une seconde signature du même patient est refusée."""
+        """Saves the signature. A second signature for the same patient is refused."""
         signature = PatientSignature(patient_id=patient_id, signed_by=user_id)
         self._session.add(signature)
         try:

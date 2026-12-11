@@ -16,8 +16,8 @@ from app.constants.patients import (
 )
 from app.core.database import Base
 
-# Stocke la valeur ("M" / "F") et non le nom du membre ; VARCHAR, pas de type enum natif
-# (pas d'outil de migration pour faire évoluer un type PostgreSQL).
+# Stores the value ("M" / "F") rather than the enum member name; VARCHAR, no native enum type
+# (no migration tool to evolve a PostgreSQL type).
 GenderColumn = Annotated[
     Gender,
     mapped_column(
@@ -27,13 +27,12 @@ GenderColumn = Annotated[
 
 
 class Patient(Base):
-    """Table `patients` : identité seulement (aucune donnée clinique).
+    """Table `patients`: identity only (no clinical data).
 
-    `patient_id` est l'identifiant fonctionnel unique du patient (« HIS-00355 », la colonne
-    `patient_id` du CSV) ; `id` est sa clé primaire technique. Les patients synthétiques,
-    les tests sériques et l'historique d'événements pointent vers lui par ce `patient_id`,
-    pas par son `id`.
-    """
+    `patient_id` is the patient's unique functional identifier ("HIS-00355", column
+    `patient_id` from CSV); `id` is its technical primary key. Synthetic patients,
+    serum tests and event history link through `patient_id`,
+    not by their `id`."""
 
     __tablename__ = PATIENTS_TABLE_NAME
 
@@ -41,7 +40,7 @@ class Patient(Base):
     patient_id: Mapped[str] = mapped_column(String(PATIENT_CODE_MAX_LENGTH), unique=True)
     firstname: Mapped[str] = mapped_column(String(FIRSTNAME_MAX_LENGTH))
     lastname: Mapped[str] = mapped_column(String(LASTNAME_MAX_LENGTH))
-    # Nullable : la source contient des patients sans date de naissance renseignée.
+    # Nullable: the source contains patients without a recorded birth date.
     birth: Mapped[date | None] = mapped_column(Date)
     gender: Mapped[GenderColumn]
     city: Mapped[str] = mapped_column(String(CITY_MAX_LENGTH))
@@ -49,14 +48,14 @@ class Patient(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
-    # `lazy="raise"` : chargement explicite (`selectinload`), trié par date de prélèvement.
+    # `lazy="raise"`: explicit loading (`selectinload`), sorted by collection date.
     serum_tests: Mapped[list["SerumTest"]] = relationship(
         "SerumTest",
         back_populates="patient",
         lazy="raise",
         order_by="SerumTest.test_date",
     )
-    # `lazy="raise"` : chargement explicite (`selectinload`), trié par date d'événement.
+    # `lazy="raise"`: explicit loading (`selectinload`), sorted by event date.
     history: Mapped[list["PatientHistory"]] = relationship(
         "PatientHistory",
         back_populates="patient",

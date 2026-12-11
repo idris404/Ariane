@@ -4,18 +4,18 @@ from datetime import date
 from enum import StrEnum
 from typing import Final
 
-# Table `patient_history` : événements fictifs (greffe, accident, transfusion, autre pathologie,
-# plus les étapes du parcours affichées sur la fiche). Pas de CSV : la liste ci-dessous.
+# Table `patient_history`: fictitious events (transplant, accident, transfusion, other pathology,
+# plus the stages displayed in the patient record). No CSV: the list below.
 PATIENT_HISTORY_TABLE_NAME: Final = "patient_history"
 TITLE_MAX_LENGTH: Final = 80
 DETAIL_MAX_LENGTH: Final = 200
 
-# L'id d'un événement est déduit de `patient_id|code` : relancer le seed retrouve la même ligne.
+# The ID of an event is deduced from `patient_id|code`: rerunning the seed finds the same line.
 SEED_HISTORY_UUID_NAMESPACE: Final = uuid.UUID("a7e4c1b2-8d30-4f19-9c55-1b6e0a4d7f82")
 
 
 class HistoryKind(StrEnum):
-    """Nature d'un événement. VARCHAR en base, pas un type enum PostgreSQL."""
+    """Nature of an event. VARCHAR in the database, not a PostgreSQL enum."""
 
     ILLNESS = "illness"
     ACCIDENT = "accident"
@@ -28,18 +28,17 @@ class HistoryKind(StrEnum):
 
 @dataclass(frozen=True)
 class DemoPatient:
-    """Un des dix patients de démonstration.
+    """One of ten demonstration patients.
 
-    `listed_id` est l'UUID fourni pour ce patient : c'est `patients_synthetiques.id`
-    (UUID v5 du `patient_id`), pas `patients.id`. L'historique est lié par `patient_id`.
-    """
+    `listed_id` is the UUID provided for tthe patient record: it is `patients_synthetiques.id`
+    (UUID v5 of `patient_id`), not `patients.id`. History is linked by `patient_id`."""
 
     listed_id: uuid.UUID
     patient_id: str
     graft_date: date
 
 
-# Les dix UUID demandés, avec le `patient_id` et la date de greffe du CSV.
+# The ten UUIDs requested, with the `patient_id` and the CSV transplant date.
 DEMO_PATIENTS: Final[tuple[DemoPatient, ...]] = (
     DemoPatient(uuid.UUID("166e3f06-d57f-519f-950d-465cb0ef1866"), "HIS-00055", date(2022, 5, 18)),
     DemoPatient(uuid.UUID("22489233-aaf4-5e73-8218-c8655a457dcd"), "SYN-0038", date(2015, 7, 10)),
@@ -56,7 +55,7 @@ DEMO_PATIENTS: Final[tuple[DemoPatient, ...]] = (
 
 @dataclass(frozen=True)
 class HistoryEventSpec:
-    """Un événement type, daté par rapport à la greffe du patient. Textes fictifs."""
+    """A typical event, dated in relation to the patient's transplant. Fictional texts."""
 
     code: str
     kind: HistoryKind
@@ -66,7 +65,7 @@ class HistoryEventSpec:
     days: int = 0
 
 
-# Ordre chronologique une fois appliqué à une date de greffe.
+# Chronological order when applied to a transplant date.
 HISTORY_EVENTS: Final[tuple[HistoryEventSpec, ...]] = (
     HistoryEventSpec(
         "illness",

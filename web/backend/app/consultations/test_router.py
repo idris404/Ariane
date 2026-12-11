@@ -15,8 +15,8 @@ CASE_COUNT = DEFAULT_PAGE_SIZE + 3
 
 
 class FakeConsultationRepository:
-    """Remplace ConsultationRepository. La requête est testée à part
-    (`consultations/test_repository.py`) : ici, tous les patients fournis sont à consulter."""
+    """Replaces ConsultationRepository. The query is tested separately
+    (`consultations/test_repository.py`): here, all the patients provided are to be consulted."""
 
     def __init__(self, patients: list[Patient]) -> None:
         self.patients = patients

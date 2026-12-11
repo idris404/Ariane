@@ -1,9 +1,8 @@
-"""Ingestion du patient mis en avant (étape `featured` de `python -m app.seed`).
+"""Seed the featured synthetic patient outside the CSV pipeline.
 
-Un dossier fictif décrit dans `constants/featured_patient.py`, hors CSV : le patient, ses prélèvements
-sériques et son événement d'historique. L'étape ne dépend d'aucune autre : elle crée d'abord le
-patient, puis ce qui pointe vers lui par `patient_id`. Rejouable : les `id` sont déduits (`patient_id`,
-`patient_id|date`, `patient_id|code`), un dossier déjà présent n'est pas dupliqué.
+`constants/featured_patient.py` defines the patient, serum samples, and event.
+The patient is inserted before rows that reference its `patient_id`. IDs are
+derived from stable fields, so rerunning the stage creates no duplicates.
 """
 
 from collections.abc import Mapping, Sequence
@@ -18,7 +17,7 @@ from app.serum_tests.seed import serum_test_uuid_for
 
 
 class RowRepository(Protocol):
-    """Ce que l'étape demande à chaque dépôt (patients, tests sériques, historique)."""
+    """Repository operation required for patients, serum tests, and history."""
 
     async def add_many_ignoring_existing(self, values: Sequence[Mapping[str, object]]) -> int: ...
 
@@ -31,7 +30,7 @@ class FeaturedSeedReport:
 
 
 def positive(value: int) -> int:
-    """`*_output` : 1 quand la valeur de l'antigène atteint le seuil, 0 sinon."""
+    """`*_output`: 1 when the antigen value reaches the threshold, 0 otherwise."""
     return 1 if value >= SERUM_POSITIVE_THRESHOLD else 0
 
 
@@ -86,7 +85,7 @@ async def seed_featured_patient(
     history: RowRepository,
     featured: FeaturedPatient = FEATURED_PATIENT,
 ) -> FeaturedSeedReport:
-    # Le patient d'abord : les prélèvements et l'événement ont une clé étrangère vers lui.
+    # The patient first: the samples and the event have a foreign key to him.
     inserted_patients = await patients.add_many_ignoring_existing([build_patient_values(featured)])
     return FeaturedSeedReport(
         patients=inserted_patients,

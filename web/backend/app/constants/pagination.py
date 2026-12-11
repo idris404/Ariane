@@ -5,7 +5,7 @@ DEFAULT_PAGE: Final = 1
 DEFAULT_PAGE_SIZE: Final = 20
 MAX_PAGE_SIZE: Final = 100
 
-# Recherche plein texte : longueur bornée côté entrée, caractère d'échappement des jokers LIKE.
+# Text search: limited length on input side, LIKE wildcard escape character.
 SEARCH_MAX_LENGTH: Final = 100
 LIKE_ESCAPE_CHARACTER: Final = "\\"
 

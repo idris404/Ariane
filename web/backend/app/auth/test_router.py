@@ -298,7 +298,7 @@ def test_two_clients_have_independent_sessions(
     assert anonymous.get(ME_URL).status_code == 401
 
 
-# --- Déconnexion -----------------------------------------------------------------
+#--- Disconnect -----------------------------------------------------------------
 
 
 def test_logout_revokes_the_session_on_the_server(
@@ -314,7 +314,7 @@ def test_logout_revokes_the_session_on_the_server(
 
     assert response.status_code == 204
     assert access_token_db.tokens == {}
-    # Même en rejouant l'ancien cookie, la session n'existe plus côté serveur.
+    # Even replaying the old cookie, the session no longer exists on the server side.
     attacker.cookies.set(SESSION_COOKIE_NAME, stolen_token)
     assert attacker.get(ME_URL).status_code == 401
 
@@ -350,7 +350,7 @@ def test_logout_requires_an_authenticated_session(client: TestClient) -> None:
     assert client.post(LOGOUT_URL).status_code == 401
 
 
-# --- Déconnexion de tous les appareils -------------------------------------------
+#--- Logging out all devices --------------------------------------------
 
 
 def test_logout_all_revokes_the_sessions_of_every_device(

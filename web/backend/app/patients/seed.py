@@ -1,9 +1,8 @@
-"""Ingestion de l'identité des patients depuis le CSV synthétique (table `patients`).
+"""Seed patient identities from the synthetic CSV.
 
-Étape 1 du seed (`python -m app.seed`) : les patients synthétiques (contexte `synthetic_patients`)
-partent des patients créés ici, qu'ils retrouvent par leur `patient_id`. Seules `patient_id`,
-`date_naissance` et `sexe` viennent du CSV : prénom, nom, ville et pays n'y existent pas, ils sont
-fictifs et déterministes. Le message d'une erreur ne contient jamais le contenu du fichier.
+This first stage creates patients referenced by later stages through
+`patient_id`. Only `patient_id`, `date_naissance`, and `sexe` come from the CSV;
+names and locations are generated deterministically. Errors omit file values.
 """
 
 import random
@@ -33,24 +32,23 @@ REQUIRED_CSV_COLUMNS = frozenset({CSV_COLUMN_PATIENT_ID, CSV_COLUMN_BIRTH, CSV_C
 
 @dataclass(frozen=True)
 class PatientSeedReport:
-    read: int  # les lignes retenues (celles du jeu demandé)
+    read: int  # the lines retained (those of the requested set)
     inserted: int
-    skipped: int = 0  # les lignes du CSV hors du jeu demandé : ni lues ni insérées
+    skipped: int = 0  # the CSV lines outside the requested set: neither read nor inserted
 
 
 def patient_uuid_for(code: str) -> uuid.UUID:
-    """La clé primaire (`id`) du patient d'une ligne du CSV, déduite de son `patient_id`.
+    """The primary key (`id`) of the patient of a CSV line, deduced from their `patient_id`.
 
-    Même `patient_id` → même `id`, à chaque exécution et après un `--reset` : les URL
-    `/patients/{id}` restent valables.
-    """
+    Same `patient_id` → same `id`, at each execution and after a `--reset`: the URLs
+    `/patients/{id}` remain valid."""
     return uuid.uuid5(SEED_UUID_NAMESPACE, code)
 
 
 def build_patient_values(row: Mapping[str, str | None], line: int) -> dict[str, object]:
-    """Une ligne du CSV → les valeurs d'une ligne `patients`. `line` ne sert qu'aux erreurs."""
-    # Pas de `strip()` sur la valeur : le seed des patients synthétiques lit le même `patient_id`
-    # tel quel, les deux doivent se retrouver.
+    """A CSV row → the values of a line `patients`. `line` is used only in errors."""
+    # No `strip()` on the value: the seed of the synthetic patients reads the same `patient_id`
+    # as it is, the two must meet again.
     code = row[CSV_COLUMN_PATIENT_ID] or ""
     if not code.strip():
         raise SeedError(f"ligne {line} : identifiant patient vide")
@@ -66,7 +64,7 @@ def build_patient_values(row: Mapping[str, str | None], line: int) -> dict[str, 
     except ValueError:
         raise SeedError(f"ligne {line} : date de naissance invalide") from None
 
-    # Graine = l'identifiant du CSV : mêmes valeurs à chaque exécution, sur toute machine.
+    # Seed = the CSV identifier: same values at each execution, on any machine.
     rng = random.Random(code)
     firstnames = SEED_MALE_FIRSTNAMES if gender is Gender.MALE else SEED_FEMALE_FIRSTNAMES
     city, country = rng.choice(SEED_CITIES)
@@ -99,8 +97,8 @@ async def seed_patients(
     csv_path: Path,
     only_patient_ids: Collection[str] | None = None,
 ) -> PatientSeedReport:
-    """Insère les patients du CSV. `only_patient_ids` limite le jeu : les autres lignes sont
-    comptées « hors jeu » et ne sont pas insérées (`None` : tout le CSV)."""
+    """Insert CSV patients; `only_patient_ids` limits the set: the other lines are
+    counted as excluded and are not inserted (`None`: entire CSV)."""
     read = inserted = skipped = 0
     batch: list[dict[str, object]] = []
     for line, row in read_csv_rows(csv_path, _check_headers):

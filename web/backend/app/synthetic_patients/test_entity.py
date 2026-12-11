@@ -1,10 +1,9 @@
-"""La relation patient → patients synthétiques, sur SQLite en mémoire.
+"""The patient → synthetic patients relationship, on SQLite in memory.
 
-La liaison se fait par `patients_synthetiques.patient_id` → `patients.patient_id` (identifiant
-fonctionnel unique), pas par `patients.id`. Un patient peut avoir plusieurs patients synthétiques.
-Les clés étrangères sont actives (`PRAGMA foreign_keys`) : SQLite les ignore par défaut,
-PostgreSQL non.
-"""
+The connection is made by `patients_synthetiques.patient_id` → `patients.patient_id` (identifier
+single functional), not by `patients.id`. A patient can have multiple synthetic patients.
+Foreign keys are active (`PRAGMA foreign_keys`): SQLite ignores them by default,
+PostgreSQL enforces them."""
 
 from collections.abc import AsyncIterator
 
@@ -24,9 +23,9 @@ pytestmark = pytest.mark.anyio
 
 
 def synthetic_of(patient_id: str, key: str | None = None) -> SyntheticPatient:
-    """Un patient synthétique du patient de ce `patient_id`. `key` rend son `id` distinct."""
+    """Create a synthetic record linked by `patient_id`; `key` makes its ID distinct."""
     values = build_synthetic_values(fake_synthetic_row(patient_id=key or patient_id), line=2)
-    values["patient_id"] = patient_id  # plusieurs patients synthétiques pour un même patient
+    values["patient_id"] = patient_id  # several synthetic patients for the same patient
     return SyntheticPatient(**values)
 
 
@@ -89,7 +88,7 @@ async def test_a_synthetic_patient_needs_an_existing_patient_id(session: AsyncSe
 
 
 async def test_the_link_is_the_patient_id_not_the_id(session: AsyncSession) -> None:
-    # Garde-fou : pointer vers l'UUID `id` du patient ne doit pas être accepté.
+    # Safeguard: pointing to the patient's UUID `id` should not be accepted.
     patient = make_patient()
     session.add_all([patient, synthetic_of(str(patient.id))])
 
@@ -122,7 +121,7 @@ async def test_deleting_a_patient_deletes_its_synthetic_patients_only(
 
 
 async def test_the_relation_is_not_loaded_implicitly(session: AsyncSession) -> None:
-    # En asynchrone, un chargement implicite échouerait de façon obscure : on exige un chargement
+    # In async code, an implicit loading would fail in an obscure way: we require a loading
     # explicite, et l'erreur dit clairement lequel.
     patient = make_patient()
     session.add_all([patient, synthetic_of(patient.patient_id)])

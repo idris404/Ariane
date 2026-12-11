@@ -8,11 +8,10 @@ from app.constants.seed import FIRST_CSV_DATA_LINE
 def read_csv_rows(
     csv_path: Path, check_headers: Callable[[Sequence[str]], None]
 ) -> Iterator[tuple[int, dict[str, str]]]:
-    """Lit le CSV ligne à ligne : `(numéro de ligne dans le fichier, ligne)`.
+    """Yield `(file line number, row)` while reading the CSV.
 
-    Le fichier est très large et compte des dizaines de milliers de lignes : jamais tout en
-    mémoire. `check_headers` reçoit l'en-tête et lève si une colonne attendue manque.
-    """
+    The file is very large and has tens of thousands of lines: never all in
+    memory. `check_headers` receives the header and throws if an expected column is missing."""
     with csv_path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
         check_headers(reader.fieldnames or [])

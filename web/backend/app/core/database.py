@@ -10,7 +10,7 @@ class Base(DeclarativeBase):
     pass
 
 
-# La connexion n'est ouverte qu'à la première requête, pas à l'import.
+# The connection is only opened on the first request, not on import.
 settings = get_settings()
 engine = create_async_engine(
     settings.database_url,

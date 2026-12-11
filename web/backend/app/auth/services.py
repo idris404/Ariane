@@ -7,33 +7,31 @@ from app.users.services import UserManager
 
 
 class SessionIssuer(Protocol):
-    """Ce dont `AuthService` a besoin : ouvrir une session pour un utilisateur."""
+    """Interface for opening a user session."""
 
     async def write_token(self, user: User) -> str: ...
 
 
 class UserSessionRevoker(Protocol):
-    """Ce dont `SessionService` a besoin : supprimer toutes les sessions d'un utilisateur."""
+    """Interface for deleting all user sessions."""
 
     async def delete_all_for_user(self, user_id: uuid.UUID) -> None: ...
 
 
 class AuthService:
-    """Connexion : vérifie les identifiants et ouvre une session.
+    """Login: Verifies credentials and logs in.
 
-    L'envoi du jeton au client (cookie) est du ressort du router.
-    """
+    Sending the token to the client (cookie) is the responsibility of the router."""
 
     def __init__(self, users: UserManager, sessions: SessionIssuer) -> None:
         self._users = users
         self._sessions = sessions
 
     async def login(self, email: str, password: str) -> str:
-        """Retourne le jeton de la nouvelle session.
+        """Returns the token of the new session.
 
-        Lève `InvalidCredentialsError` pour un email inconnu, un mauvais mot de passe ou un compte
-        désactivé, sans distinguer ces cas.
-        """
+        Raises `InvalidCredentialsError` for unknown email, bad password or account
+        disabled, without distinguishing these cases."""
         user = await self._users.authenticate_with_email(email, password)
         if user is None or not user.is_active:
             raise InvalidCredentialsError()
@@ -41,14 +39,13 @@ class AuthService:
 
 
 class SessionService:
-    """Gestion des sessions ouvertes d'un utilisateur.
+    """Management of a user's open sessions.
 
-    La déconnexion de l'appareil courant passe par `POST /logout` (voir `router.py`).
-    """
+    Disconnecting the current device goes through `POST /logout` (see `router.py`)."""
 
     def __init__(self, sessions: UserSessionRevoker) -> None:
         self._sessions = sessions
 
     async def logout_all(self, user_id: uuid.UUID) -> None:
-        """Révoque toutes les sessions de l'utilisateur, sur tous ses appareils."""
+        """Revokes all user sessions, on all their devices."""
         await self._sessions.delete_all_for_user(user_id)

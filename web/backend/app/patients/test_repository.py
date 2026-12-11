@@ -1,9 +1,8 @@
-"""Requêtes SQL réelles (recherche, filtres, tri, pagination), sur SQLite en mémoire.
+"""Real SQL queries (search, filters, sorting, pagination), on SQLite in memory.
 
-Le reste de la suite ne touche pas PostgreSQL ; SQLite suffit ici : les opérateurs utilisés
-(`LIKE … ESCAPE`, `NULLS LAST`, `COUNT`, `OFFSET/LIMIT`) y sont les mêmes. `ON CONFLICT` du seed
-est propre à PostgreSQL : il est vérifié en lançant le seed, pas ici.
-"""
+The rest of the suite does not touch PostgreSQL; SQLite is enough here: the operators used
+(`LIKE … ESCAPE`, `NULLS LAST`, `COUNT`, `OFFSET/LIMIT`) are the same there. `ON CONFLICT` of the seed
+is specific to PostgreSQL: it is checked by running the seed, not here."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -32,7 +31,7 @@ OTHER = uuid.UUID(int=6)
 
 def patient(id: uuid.UUID, firstname: str, lastname: str, **overrides: object) -> Patient:
     values: dict[str, object] = {
-        "patient_id": f"P-{id.int}",  # unique : un par id
+        "patient_id": f"P-{id.int}",  # unique: one per id
         "gender": Gender.MALE,
         "birth": date(1980, 1, 1),
         "city": "Paris",
@@ -103,16 +102,16 @@ async def test_search_matches_part_of_a_name(repository) -> None:
 
 
 async def test_every_word_of_the_search_must_match(repository) -> None:
-    # « jean » est aussi dans « Jeanne », mais « dupont » écarte Dupuis.
+    #“jean” also matches “Jeanne”, but “dupont” excludes Dupuis.
     assert await ids(repository, search="jean dupont") == {DUPONT_JEAN}
-    # L'ordre des mots n'importe pas, prénom et nom se combinent.
+    # The order of the words does not matter, first and last name are combined.
     assert await ids(repository, search="dupont jean") == {DUPONT_JEAN}
 
 
 async def test_search_matches_the_patient_id(repository) -> None:
     assert await ids(repository, search="syn-0001") == {DUPONT_JEAN}
     assert await ids(repository, search="SYN") == {DUPONT_JEAN, DUPUIS_JEANNE}
-    # Les mots se combinent avec le prénom : « jean » est dans Jean et Jeanne, « 0002 » dans Jeanne.
+    # The words combine with the first name: “jean” is in Jean and Jeanne, “0002” in Jeanne.
     assert await ids(repository, search="jean 0002") == {DUPUIS_JEANNE}
 
 
@@ -122,7 +121,7 @@ async def test_search_does_not_look_at_city_or_country(repository) -> None:
 
 
 async def test_like_wildcards_in_the_search_are_plain_text(repository) -> None:
-    # Sans échappement, « % » correspondrait à tout et « _ » à n'importe quel caractère.
+    # Without escaping, “%” would match anything and “_” would match any character.
     assert await ids(repository, search="%") == {PERCENT}
     assert await ids(repository, search="_") == {UNDERSCORE}
 
@@ -142,13 +141,13 @@ async def test_gender_filter(repository) -> None:
 async def test_city_and_country_filters_are_exact_and_case_insensitive(repository) -> None:
     assert await ids(repository, city="lyon") == {DUPUIS_JEANNE}
     assert await ids(repository, country="BELGIQUE") == {DUPONT_MARIE}
-    assert await ids(repository, city="Lyo") == set()  # pas une recherche partielle
+    assert await ids(repository, city="Lyo") == set()  # not a partial search
 
 
 async def test_birth_range_is_inclusive_and_excludes_unknown_birth(repository) -> None:
     result = await ids(repository, birth_from=date(1980, 5, 1), birth_to=date(1990, 7, 9))
 
-    assert result == {DUPONT_JEAN, DUPUIS_JEANNE}  # bornes incluses ; Marie (sans naissance) exclue
+    assert result == {DUPONT_JEAN, DUPUIS_JEANNE}  # terminals included; Marie (without birth) excluded
 
 
 async def test_filters_combine(repository) -> None:
@@ -200,7 +199,7 @@ async def test_total_counts_every_match_not_just_the_page(repository) -> None:
 
 
 async def test_pages_do_not_overlap_even_when_the_sort_key_ties(repository) -> None:
-    # Deux « Dupont » : sans critère de départage, la frontière entre pages serait instable.
+    # Two “Duponts”: without a tie-breaking criterion, the page boundary would be unstable.
     seen: list[uuid.UUID] = []
     for offset in range(0, 6, 2):
         patients, _ = await repository.find(criteria(offset=offset, limit=2))
@@ -214,7 +213,7 @@ async def test_a_page_past_the_end_is_empty_but_keeps_the_total(repository) -> N
     assert await repository.find(criteria(offset=60, limit=10)) == ([], 6)
 
 
-# --- lecture d'un patient ----------------------------------------------------------------
+#--- reading from a patient ----------------------------------------------------------------
 
 
 async def test_get_by_id(repository) -> None:
@@ -228,7 +227,7 @@ async def test_get_by_id_of_an_unknown_patient_returns_none(repository) -> None:
     assert await repository.get_by_id(uuid.uuid4()) is None
 
 
-# --- patient_id existants (utilisés par le seed des patients synthétiques) --------------
+#--- existing patient_id (used by the synthetic patient seed) --------------
 
 
 async def test_existing_patient_ids_keeps_only_the_ids_of_patients(repository) -> None:

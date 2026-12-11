@@ -3,26 +3,25 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
-# Table `serum_tests` : une ligne de `data-model/data/serum_test_history.csv`.
+# Table `serum_tests`: a row of `data-model/data/serum_test_history.csv`.
 SERUM_TESTS_TABLE_NAME: Final = "serum_tests"
 PROFILE_MAX_LENGTH: Final = 16
 
-# L'id d'un test est déduit du couple (`patient_id`, `test_date`) : relancer le seed
-# retrouve la même ligne et ne crée pas de doublon.
+# The ID of a test is deduced from the pair (`patient_id`, `test_date`): restart the seed
+# finds the same line and does not create a duplicate.
 SEED_SERUM_UUID_NAMESPACE: Final = uuid.UUID("c3a91e47-6b20-4f58-9d14-8e2a7c0b5f61")
 
-# Colonnes du CSV qui ne sont pas des colonnes de la table (en-tête brut, avant minuscules).
+# CSV columns that are not table columns (raw header, before lowercase).
 SERUM_NON_CSV_COLUMNS: Final = frozenset({"id", "created_at"})
 
-# `*_output` vaut 1 quand la valeur de l'antigène atteint ce seuil.
+# `*_output` is 1 when the value of the antigen reaches this threshold.
 SERUM_POSITIVE_THRESHOLD: Final = 500
 
 
 class SerumProfile(StrEnum):
-    """Stabilité du suivi. VARCHAR en base, pas un type enum PostgreSQL.
+    """Tracking stability. VARCHAR in the database, not a PostgreSQL enum.
 
-    A : toutes les spécificités stables. B : une partie fluctue. C : le suivi est très fluctuant.
-    """
+    A: all stable specifications. B: part fluctuates. C: monitoring is very fluctuating."""
 
     CONSTANT = "A"
     INTERMEDIATE = "B"
@@ -38,7 +37,7 @@ SERUM_PROFILE_LABELS: Final[dict[SerumProfile, str]] = {
 
 @dataclass(frozen=True)
 class SerumAntigen:
-    """Un antigène du CSV : son code (colonne), son libellé affiché, sa colonne de résultat."""
+    """A CSV antigen: its code (column), its displayed label, its result column."""
 
     code: str
     label: str

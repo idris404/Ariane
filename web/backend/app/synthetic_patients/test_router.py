@@ -52,7 +52,7 @@ def logged_in(
     patient: Patient,
     registered_user: dict[str, str],
 ) -> TestClient:
-    """Client connecté (vraie session, faux stockage) ; `patient` est le seul patient qui existe."""
+    """Connected client (real session, fake storage); `patient` is the only patient that exists."""
     patients = PatientService(FakePatientRepository([patient]))
     app.dependency_overrides[get_synthetic_patient_service] = lambda: SyntheticPatientService(
         repository, patients
@@ -79,7 +79,7 @@ def test_an_item_has_every_column_of_the_table_under_its_csv_name(logged_in: Tes
     item = logged_in.get(SYNTHETIC_PATIENTS_URL).json()["items"][0]
 
     assert set(item) == {column.name for column in SyntheticPatient.__table__.columns}
-    assert item["_verite_tgi"] == 0.25  # les colonnes `_…` gardent leur nom
+    assert item["_verite_tgi"] == 0.25  # `_…` columns keep their names
     assert item["sexe"] == "M"
     assert item["synthetic"] is True
     assert item["date_reference"] == "2020-01-31"
@@ -129,7 +129,7 @@ def test_the_list_forwards_search_filters_sort_and_page(
 
 
 def test_empty_filters_are_accepted_as_no_filter(logged_in: TestClient) -> None:
-    # Un formulaire envoie ses champs vides tels quels : ce n'est pas une erreur.
+    # A form sends its fields empty as is: this is not an error.
     params = {"search": "", "jeu": "", "phase": "", "organe": ""}
 
     assert logged_in.get(SYNTHETIC_PATIENTS_URL, params=params).status_code == 200
@@ -141,14 +141,14 @@ def test_empty_filters_are_accepted_as_no_filter(logged_in: TestClient) -> None:
         {"page": 0},
         {"page_size": 0},
         {"page_size": MAX_PAGE_SIZE + 1},
-        {"sort_by": "_verite_tgi"},  # une vérité terrain n'est pas triable
+        {"sort_by": "_verite_tgi"},  # a ground truth is not sortable
         {"sort_by": "hla_a"},  # hors liste blanche
         {"sort_by": "age; DROP TABLE patients_synthetiques"},
         {"sort_order": "sideways"},
         {"sexe": "X"},
         {"patient_id": "x" * (PATIENT_CODE_MAX_LENGTH + 1)},
         {"search": "x" * (SEARCH_MAX_LENGTH + 1)},
-        {"serach": "typo"},  # paramètre inconnu : refusé, pas ignoré
+        {"serach": "typo"},  # unknown parameter: refused, not ignored
     ],
 )
 def test_an_invalid_query_is_rejected(logged_in: TestClient, params: dict[str, object]) -> None:
@@ -185,7 +185,7 @@ def test_the_synthetic_patients_of_a_patient_are_returned_as_a_page(
     assert set(body) == PAGE_FIELDS
     assert body["total"] == 1
     assert set(body["items"][0]) == {c.name for c in SyntheticPatient.__table__.columns}
-    # L'URL désigne le patient par son `id` (UUID) ; c'est son `patient_id` qui sert de liaison.
+    # The URL designates the patient by their `id` (UUID); it is its `patient_id` which serves as a connection.
     assert repository.last_criteria is not None
     assert repository.last_criteria.patient_id == patient.patient_id
 
@@ -237,7 +237,7 @@ def test_a_malformed_patient_id_is_a_422(logged_in: TestClient) -> None:
         {"page_size": MAX_PAGE_SIZE + 1},
         {"sort_by": "_verite_tgi"},
         {"sort_order": "sideways"},
-        # Le patient est dans l'URL : les filtres de la liste globale n'ont pas leur place ici.
+        # The patient is in the URL: filters from the global list have no place here.
         {"patient_id": str(uuid.uuid4())},
         {"jeu": "actuel"},
         {"search": "SYN"},

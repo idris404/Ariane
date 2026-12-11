@@ -17,7 +17,7 @@ def test_the_service_returns_the_demo_case() -> None:
 
 
 def test_a_result_that_is_not_synthetic_is_rejected() -> None:
-    # Garde-fou : ce schéma sert une route publique, il ne doit pas pouvoir porter un cas réel.
+    # Guardrail: this schema serves a public route, it must not be able to carry a real case.
     payload = copy.deepcopy(DEMO_ANALYSIS_RESULT)
     payload["synthetic"] = False
 

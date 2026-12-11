@@ -1,7 +1,6 @@
-"""Requêtes SQL réelles (recherche, filtres, tri, pagination), sur SQLite en mémoire.
+"""Real SQL queries (search, filters, sorting, pagination), on SQLite in memory.
 
-Les valeurs de test restent en ASCII : `lower()` de SQLite ne gère pas les accents, PostgreSQL oui.
-"""
+The test values remain in ASCII: `lower()` of SQLite does not handle accents, PostgreSQL does."""
 
 import uuid
 from collections.abc import AsyncIterator
@@ -28,8 +27,8 @@ PATIENT_IDS = ("SYN-0001", "SYN-0002", "HIS-0001", "A%B", "A_B")
 
 
 def synthetic(patient_id: str, key: str, **overrides: str) -> SyntheticPatient:
-    """Un patient synthétique fictif du patient `patient_id`. `key` rend son `id` distinct, ce qui
-    permet d'en créer plusieurs pour un même patient. `overrides` : colonnes telles que dans le CSV."""
+    """A fictional synthetic patient of patient `patient_id`. `key` makes its `id` distinct, which
+    allows you to create several for the same patient. `overrides`: columns as in the CSV."""
     values = build_synthetic_values(fake_synthetic_row(patient_id=key, **overrides), line=2)
     values["patient_id"] = patient_id
     return SyntheticPatient(**values)
@@ -46,7 +45,7 @@ async def session() -> AsyncIterator[AsyncSession]:
         session.add_all([make_patient(patient_id=patient_id) for patient_id in PATIENT_IDS])
         session.add_all(
             [
-                # SYN-0001 a DEUX patients synthétiques : un patient peut en avoir plusieurs.
+                # SYN-0001 has TWO synthetic patients: a patient can have several.
                 synthetic("SYN-0001", "a", jeu="actuel", phase="pre_greffe", organe="Rein",
                           statut_parcours="Attente", sexe="M", age="30"),
                 synthetic("SYN-0001", "b", jeu="historique", phase="post_greffe", organe="Rein",
@@ -104,7 +103,7 @@ async def test_a_blank_search_applies_no_filter(repository) -> None:
 
 
 async def test_all_the_synthetic_patients_of_one_patient(repository) -> None:
-    # Les deux patients synthétiques de SYN-0001, et seulement eux.
+    # The two synthetic patients of SYN-0001, and only them.
     assert await patient_ids(repository, patient_id="SYN-0001") == ["SYN-0001", "SYN-0001"]
     assert await patient_ids(repository, patient_id="syn-0001") == ["SYN-0001", "SYN-0001"]
 
@@ -121,7 +120,7 @@ async def test_sexe_filter(repository) -> None:
 async def test_category_filters_are_exact_and_case_insensitive(repository) -> None:
     assert await patient_ids(repository, jeu="ACTUEL") == ["SYN-0001"]
     assert await patient_ids(repository, phase="pre_greffe") == ["SYN-0001"]
-    # « Rein » n'est pas une recherche partielle : « Rein-Pancreas » n'en fait pas partie.
+    #“Rein” is not a partial search: “Rein-Pancreas” is not part of it.
     assert await patient_ids(repository, organe="rein") == ["HIS-0001", "SYN-0001", "SYN-0001"]
 
 
@@ -154,7 +153,7 @@ async def test_an_unknown_age_is_always_last(repository, order: SortOrder) -> No
         criteria(search="-0", sort_by=SyntheticPatientSortField.AGE, sort_order=order)
     )
 
-    assert found[-1].patient_id == "SYN-0002"  # le seul sans âge
+    assert found[-1].patient_id == "SYN-0002"  # the only one without age
     ages = [item.age for item in found[:-1]]
     assert ages == sorted(ages, reverse=order is SortOrder.DESC)
 
@@ -170,7 +169,7 @@ async def test_total_counts_every_match_not_just_the_page(repository) -> None:
 
 
 async def test_pages_do_not_overlap_even_when_the_sort_key_ties(repository) -> None:
-    # Tri sur `phase` : cinq patients synthétiques ont la même valeur, l'ordre doit rester stable.
+    # Sort on `phase`: five synthetic patients have the same value, the order must remain stable.
     seen: list[uuid.UUID] = []
     for offset in range(0, 6, 2):
         found, _ = await repository.find(

@@ -6,7 +6,7 @@ T = TypeVar("T")
 
 
 class Page(BaseModel, Generic[T]):
-    """Réponse paginée uniforme de tous les endpoints de liste."""
+    """Uniform paginated response from all list endpoints."""
 
     items: list[T]
     total: int

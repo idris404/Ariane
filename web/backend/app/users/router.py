@@ -6,5 +6,5 @@ from app.users.schemas import UserRead, UserUpdate
 
 router = APIRouter(prefix=USERS_ROUTER_PREFIX, tags=[USERS_ROUTER_TAG])
 
-# GET et PATCH /users/me ; GET, PATCH et DELETE /users/{id} réservés aux superutilisateurs
+# GET and PATCH /users/me; GET, PATCH and DELETE /users/{id} reserved for superusers
 router.include_router(fastapi_users.get_users_router(UserRead, UserUpdate))

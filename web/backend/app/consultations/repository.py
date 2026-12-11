@@ -8,8 +8,8 @@ from app.serum_tests.entity import SerumTest
 
 
 def _consult_conditions() -> list[ColumnElement[bool]]:
-    """Un patient dont un prélèvement est de profil sérique fluctuant. La signature n'entre pas en
-    compte : ces cas ne se signent pas, ils se consultent."""
+    """A patient whose sample has a fluctuating serum profile. The signature does not enter into
+    account: these cases are not signed, they are consulted."""
     return [
         exists().where(
             SerumTest.patient_id == Patient.patient_id, SerumTest.profile == CONSULT_QUEUE_PROFILE
@@ -22,7 +22,7 @@ class ConsultationRepository:
         self._session = session
 
     async def fluctuating(self, offset: int, limit: int) -> list[Patient]:
-        """Une page de cas fluctuants, en ordre stable de `patient_id`."""
+        """A page of fluctuating cases, in stable order of `patient_id`."""
         query: Select[tuple[Patient]] = (
             select(Patient)
             .where(*_consult_conditions())

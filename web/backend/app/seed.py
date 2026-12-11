@@ -1,33 +1,25 @@
-"""Seed de la base : patients, patients synthétiques, historique sérique, événements, puis le
-compte de démonstration.
+"""Seed patients, synthetic records, serum tests, events, and the demo account.
 
-    uv run python -m app.seed [--csv CHEMIN] [--serum-csv CHEMIN]
+    uv run python -m app.seed [--csv PATH] [--serum-csv PATH]
         [--only patients|synthetic|serum|history|featured|users] [--all-patients] [--reset]
-                                                                      (depuis web/backend/)
+        (run from web/backend/)
 
-Par défaut, l'étape `patients` ne charge que les patients qui ont un historique sérique (les `patient_id`
-du CSV sérique, 999 ici), auxquels s'ajoute le patient mis en avant : 1 000 patients au total, chacun
-« à signer » ou « à consulter ». `--all-patients` charge à la place tout le CSV des patients (51 000 lignes).
+By default, `patients` loads the 999 records with serum history. `featured` adds
+one synthetic patient, for 1,000 total. `--all-patients` loads all 51,000 CSV rows.
 
-Les patients synthétiques, les tests sériques et l'historique d'événements partent des patients
-(liés par `patient_id`, ex. « HIS-00355 ») : l'étape `patients` passe d'abord. `--only synthetic`,
-`--only serum` ou `--only history` ne relance que cette étape, à condition que les patients
-existent déjà. Rejouable : ce qui est déjà présent n'est pas dupliqué. Une seule transaction :
-tout ou rien.
+Synthetic records, serum tests, and event history depend on existing patients
+linked by `patient_id`. Those stages are replayable and use one transaction.
 
-L'étape `featured` ajoute un dossier fictif mis en avant (`constants/featured_patient.py`, hors CSV) :
-le patient, ses prélèvements sériques et son événement. Il ne dépend d'aucune autre étape ; son
-`patient_id` (« DEMO-0001 ») le place en tête des listes triées par `patient_id`.
+`featured` adds a separate synthetic record defined in
+`constants/featured_patient.py`; its `patient_id` sorts first in the queues.
 
-L'étape `users` crée le compte de démonstration (développement local uniquement) : email et mot de
-passe lus dans web/.env (`SEED_USER_EMAIL`, `SEED_USER_PASSWORD`), le seed s'arrête avant de toucher à
-la base s'ils manquent ou sont invalides. Elle passe en dernier et dans sa propre session : l'adaptateur FastAPI Users valide
-lui-même (`commit`), ce qui ne peut pas se faire dans la transaction des CSV. Si un CSV est invalide,
-l'étape n'est jamais atteinte et aucun compte n'est créé. `--reset` ne touche pas à la table `user`.
+`users` creates the local demo account from `SEED_USER_EMAIL` and
+`SEED_USER_PASSWORD` in web/.env. It runs last in its own session. Invalid
+credentials or CSV data stop the seed before account creation. `--reset` leaves
+the `user` table intact.
 
-Il n'y a pas d'outil de migration : si le schéma d'une table a changé depuis sa création, le seed
-refuse de continuer. `--reset` supprime alors les quatre tables et les recrée (leurs données se
-régénèrent depuis les CSV et les événements fictifs ; les identifiants `id` sont les mêmes qu'avant).
+There is no migration tool. If a table schema has changed, the seed refuses to
+continue; `--reset` recreates the four data tables with stable IDs.
 """
 
 import argparse
@@ -67,7 +59,7 @@ from app.users.entity import User
 from app.users.seed import DemoUser, UserSeedReport, load_demo_user, seed_users
 from app.users.services import UserManager
 
-# Ordre de création (les patients d'abord : les clés étrangères pointent vers eux).
+# Creation order (patients first: foreign keys point to them).
 TABLES: Sequence[Table] = (
     Patient.__table__,
     SyntheticPatient.__table__,
@@ -75,13 +67,13 @@ TABLES: Sequence[Table] = (
     PatientHistory.__table__,
 )
 
-# Créées si absentes mais jamais supprimées par `--reset` : comptes et signatures humaines.
+# Created if absent but never deleted by `--reset`: human accounts and signatures.
 PERSISTENT_TABLES: Sequence[Table] = (User.__table__, PatientSignature.__table__)
 
 
 @dataclass(frozen=True)
 class SeedReport:
-    patients: PatientSeedReport | None  # None : étape non exécutée
+    patients: PatientSeedReport | None  # None: step not executed
     synthetic_patients: SyntheticSeedReport | None
     serum_tests: SerumSeedReport | None = None
     patient_history: HistorySeedReport | None = None
@@ -133,7 +125,7 @@ async def run_seed(
 
 
 def find_outdated_tables(connection: Connection) -> list[str]:
-    """Les tables existantes dont les colonnes ne sont plus celles de l'entité."""
+    """Existing tables whose columns are no longer those of the entity."""
     inspector = inspect(connection)
     outdated = []
     for table in TABLES:
@@ -145,7 +137,7 @@ def find_outdated_tables(connection: Connection) -> list[str]:
 
 
 async def prepare_tables(reset: bool) -> None:
-    """Crée les tables manquantes (comme le `lifespan`), ou les recrée si `reset`."""
+    """Creates the missing tables (like `lifespan`), or recreates them if `reset`."""
     async with engine.begin() as connection:
         if reset:
             await connection.run_sync(Base.metadata.drop_all, tables=TABLES)
@@ -168,21 +160,21 @@ async def main(
     all_patients: bool = False,
 ) -> SeedReport:
     try:
-        # Avant tout travail : un .env incomplet ne doit pas coûter la lecture de 51 000 lignes.
+        # Before any work: an incomplete .env should not cost reading 51,000 lines.
         demo_user = load_demo_user() if only in (None, SeedStage.USERS) else None
-        # Le jeu de patients : ceux qui ont un historique sérique, sauf `--all-patients`.
+        # The patient set: those who have a serum history, except `--all-patients`.
         patient_ids = (
             None
             if all_patients or only not in (None, SeedStage.PATIENTS)
             else read_serum_patient_ids(serum_csv_path)
         )
         await prepare_tables(reset)
-        # Session à part pour les utilisateurs : l'adaptateur FastAPI Users fait son propre `commit`.
+        # Separate session for users: the FastAPI Users adapter makes its own `commit`.
         async with async_session_maker() as user_session:
             user_manager = UserManager(
                 SQLAlchemyUserDatabase(user_session, User), build_password_helper()
             )
-            # Une seule transaction : tout ou rien, un CSV invalide en cours de route n'insère rien.
+            # A single transaction: all or nothing, an invalid CSV en route inserts nothing.
             async with async_session_maker() as session, session.begin():
                 return await run_seed(
                     csv_path,

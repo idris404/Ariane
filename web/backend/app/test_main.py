@@ -28,7 +28,7 @@ def test_the_frontend_origin_may_send_credentials(client: TestClient) -> None:
 def test_another_origin_is_not_allowed(client: TestClient) -> None:
     response = preflight(client, "https://evil.example")
 
-    # Sans `access-control-allow-origin`, le navigateur bloque la requête.
+    # Without `access-control-allow-origin`, the browser blocks the request.
     assert response.status_code == 400
     assert "access-control-allow-origin" not in response.headers
 
@@ -41,7 +41,7 @@ def test_every_documented_route_lives_under_the_api_version_prefix() -> None:
 
 
 def test_the_versioned_routes_are_reachable(client: TestClient) -> None:
-    # 401 et non 404 : la route existe, elle exige simplement une session.
+    # 401 and not 404: the route exists, it simply requires a session.
     assert client.get(f"{USERS_URL}/me").status_code == 401
 
 

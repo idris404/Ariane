@@ -11,7 +11,7 @@ from app.signatures.schemas import SignatureCreate, SignatureRead, SignQueueRead
 from app.signatures.services import SignatureService
 from app.users.entity import User
 
-# Données de santé : toutes les routes du contexte exigent une session valide.
+# Health Data: All context routes require a valid session.
 router = APIRouter(
     prefix=SIGNATURES_ROUTER_PREFIX,
     tags=[SIGNATURES_ROUTER_TAG],
@@ -22,7 +22,7 @@ router = APIRouter(
 
 @router.get(SIGN_QUEUE_PATH, response_model=SignQueueRead)
 async def sign_queue(service: SignatureService = Depends(get_signature_service)) -> SignQueueRead:
-    """Cas synthétiques constants, pas encore signés, proposés à la validation humaine."""
+    """Constant synthetic cases, not yet signed, proposed for human validation."""
     return await service.queue()
 
 

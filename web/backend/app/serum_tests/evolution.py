@@ -6,7 +6,7 @@ from app.constants.serum_tests import SERUM_ANTIGENS, SERUM_PROFILE_LABELS, Seru
 
 
 class SerumReading(Protocol):
-    """Un prélèvement tel que le porte `SerumTest` ou `SerumTestRead`."""
+    """A serum sample from `SerumTest` or `SerumTestRead`."""
 
     test_date: date
     profile: str
@@ -39,11 +39,10 @@ class SerumYear:
 
 @dataclass(frozen=True)
 class SerumEvolution:
-    """Profil du patient et un point par antigène, pour chaque prélèvement.
+    """Patient profile and one point per antigen, for each sample.
 
-    `profile` et `label` sont vides quand le patient n'a aucun test. Le profil est celui
-    du prélèvement le plus ancien : dans les données seedées, il est le même chaque année.
-    """
+    `profile` and `label` are empty when the patient has no tests. The profile is that
+    of the oldest sample: in the seeded data, it is the same each year."""
 
     profile: SerumProfile | None
     label: str | None

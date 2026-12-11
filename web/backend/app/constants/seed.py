@@ -2,7 +2,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Final
 
-# seed.py → constants → app → backend → web → racine du dépôt (parents[4])
+# seed.py → constants → app → backend → web → repository root (parents[4])
 DEFAULT_PATIENTS_CSV_PATH: Final = (
     Path(__file__).resolve().parents[4] / "data-model" / "data" / "patients_synthetiques_v3.csv"
 )
@@ -10,23 +10,23 @@ DEFAULT_SERUM_HISTORY_CSV_PATH: Final = (
     Path(__file__).resolve().parents[4] / "data-model" / "data" / "serum_test_history.csv"
 )
 
-# Ligne 1 du fichier = en-tête : les données commencent à la ligne 2.
+# Line 1 of file = header: data starts at line 2.
 FIRST_CSV_DATA_LINE: Final = 2
 
-# asyncpg refuse plus de 32 767 paramètres par requête. Un lot = (lignes × colonnes) paramètres :
-# la table patients_synthetiques (~70 colonnes) impose donc moins de ~460 lignes par lot.
+# asyncpg rejects more than 32,767 parameters per request. A batch = (rows × columns) parameters:
+# the patients_synthetics table (~70 columns) therefore requires less than ~460 lines per batch.
 ASYNCPG_MAX_QUERY_ARGUMENTS: Final = 32767
 SEED_BATCH_SIZE: Final = 400
 
-# Colonne du CSV qui identifie une ligne ; les deux contextes (patients, patients synthétiques) la lisent.
+# CSV column that identifies a line; both contexts (patients, synthetic patients) read it.
 CSV_COLUMN_PATIENT_ID: Final = "patient_id"
 
 
-# Compte de démonstration créé par l'étape `users` du seed. DÉVELOPPEMENT LOCAL UNIQUEMENT.
-# L'email et le mot de passe viennent de web/.env (SEED_USER_EMAIL, SEED_USER_PASSWORD) : voir
-# `SeedSettings` (core/config.py). Seuls les droits du compte sont fixes, donc ici.
+# Demo account created by seed step `users`. LOCAL DEVELOPMENT ONLY.
+# The email and password come from web/.env (SEED_USER_EMAIL, SEED_USER_PASSWORD): see
+# `SeedSettings` (core/config.py). Only the account rights are fixed, so here.
 SEED_USER_IS_SUPERUSER: Final = True
-SEED_USER_IS_VERIFIED: Final = True  # la vérification d'email n'existe pas encore
+SEED_USER_IS_VERIFIED: Final = True  # email verification does not exist yet
 SEED_USER_ENV_ERROR: Final = (
     "SEED_USER_EMAIL et SEED_USER_PASSWORD doivent être définies, avec un email et un mot de passe "
     "valides, dans web/.env (voir .env.example)"
@@ -34,11 +34,10 @@ SEED_USER_ENV_ERROR: Final = (
 
 
 class SeedStage(StrEnum):
-    """Étapes du seed, dans l'ordre : synthétiques, tests sériques et historique partent des patients.
+    """Seed steps, in order; synthetic cases, serum tests, and history depend on patients.
 
-    `featured` crée son propre patient (dossier fictif, hors CSV) : elle ne dépend d'aucune autre
-    étape. `users` est indépendante des CSV : elle ne lit ni ne dépend des patients.
-    """
+    `featured` creates its own patient (fictitious file, excluding CSV): it does not depend on any other
+    step. `users` is independent of CSV: it does not read or depend on patients."""
 
     PATIENTS = "patients"
     SYNTHETIC_PATIENTS = "synthetic"
