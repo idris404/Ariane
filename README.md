@@ -4,6 +4,8 @@
 
 <h1 align="center">Clear the backlog. Keep the expertise.</h1>
 
+[![CI](https://github.com/idris404/Ariane/actions/workflows/ci.yml/badge.svg)](https://github.com/idris404/Ariane/actions/workflows/ci.yml)
+
 <p align="center">
   Ariane prepares repetitive immunological review work to restore team capacity,<br>
   without automating the biologist's decision.
@@ -74,6 +76,7 @@ These figures describe the demonstrator's controlled distribution. They do not m
 
 The presentation and product share the same frontend:
 
+- [Live public demo](https://arianex.vercel.app) — runs on synthetic data;
 - `/` — storytelling, award, target impact, architecture, and safeguards;
 - `/login` — entry point to the local demonstrator;
 - [`demo-ariane.mp4`](web/frontend/public/showcase/demo-ariane.mp4) — short product walkthrough.
