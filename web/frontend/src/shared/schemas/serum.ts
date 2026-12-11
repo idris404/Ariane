@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Sortie `serum_evolution` d'un patient (backend/app/patients/schemas.py : SerumEvolutionRead).
+// Patient `serum_evolution` output (backend/app/patients/schemas.py: SerumEvolutionRead).
 const serumAntigenSchema = z.object({
   code: z.string(),
   label: z.string(),

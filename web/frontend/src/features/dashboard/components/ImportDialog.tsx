@@ -18,12 +18,12 @@ import { ImportDetection } from './ImportDetection'
 import { ImportDropzone } from './ImportDropzone'
 import { ImportLoading } from './ImportLoading'
 
-// Rendu à l'intérieur de `DialogContent`, que Radix démonte à la fermeture : le hook, donc la
-// sélection de fichiers et la phase, repartent de zéro à chaque ouverture.
+// Rendered inside `DialogContent`, which Radix unmounts on close; the hook,
+// file selection, and phase reset on every open.
 function ImportDialogBody() {
   const importFiles = useImportFiles()
   const canStartAnalysis = importFiles.phase === 'detected'
-  // Infobulle utile seulement tant qu'aucun fichier n'est prêt ; pendant l'analyse, le bouton est inactif.
+  // Tooltip matters only before a file is ready; the button is disabled during analysis.
   const waitingTitle =
     importFiles.phase === 'analyzing' ? undefined : IMPORT_MESSAGES.analysisNeedsFile
 
@@ -83,8 +83,8 @@ export function ImportDialog() {
           Importer
         </Button>
       </DialogTrigger>
-      {/* Un clic à côté ne ferme pas la fenêtre : une sélection ou une analyse en cours serait perdue.
-          Échap et « Fermer » restent disponibles. */}
+      {/* Clicking outside does not close the dialog, which would discard a selection or analysis.
+          Escape and the close button remain available. */}
       <DialogContent
         onInteractOutside={(event) => event.preventDefault()}
         onDragOver={preventBrowserDrop}

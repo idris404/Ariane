@@ -1,4 +1,4 @@
-// Décalages du parcours autour de la date de greffe réelle.
+// Timeline offsets around the synthetic transplant date.
 export const PREOP_DAY_OFFSET = -1
 export const POSTOP_DAY_OFFSET = 7
 export const CONSULTATION_DAY_OFFSET = 10
@@ -25,7 +25,7 @@ export const PATIENT_FILE_ERRORS = {
   credentials: 'Email ou mot de passe incorrect.',
 } as const
 
-// Chiffres et libellés de la maquette, absents de la base. Affichés comme exemples fictifs.
+// Mockup figures and labels, absent from the database and shown as examples.
 export const MOCK_REFERRING_DOCTOR = 'Dr Camille Laurent'
 export const MOCK_BLOOD_GROUP = 'A+'
 export const MOCK_CPRA_PERCENT = 12

@@ -4,13 +4,13 @@ import { logout } from '../utils/auth'
 import { importedData } from '../utils/importedData'
 import { authKeys } from '../utils/queryKeys'
 
-// Passer l'utilisateur courant à null suffit à rediriger : RequireAuth renvoie alors vers le login.
+// Clearing the current user makes RequireAuth redirect to login.
 export function useLogout() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      // Données de santé : rien ne doit rester en mémoire pour la prochaine session.
+      // Clear health-like data from memory before the next session.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== authKeys.all[0] })
       queryClient.setQueryData(authKeys.currentUser, null)
       importedData.reset()

@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 
-// Interaction d'une zone de dépôt : survol d'un glisser-déposer et sélecteur de fichiers natif.
-// Elle transmet les fichiers reçus à `onFiles` et ne les valide pas.
+// Drop zone interaction: drag hover and native file picker.
+// Pass received files to `onFiles` without validating them here.
 export function useFileDropzone(onFiles: (files: File[]) => void) {
   const [isDragging, setIsDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -12,7 +12,7 @@ export function useFileDropzone(onFiles: (files: File[]) => void) {
 
   function onInputChange(event: ChangeEvent<HTMLInputElement>) {
     onFiles(Array.from(event.target.files ?? []))
-    // Permet de choisir à nouveau le même fichier après un retour en arrière.
+    // Allow selecting the same file again after going back.
     event.target.value = ''
   }
 
@@ -26,7 +26,7 @@ export function useFileDropzone(onFiles: (files: File[]) => void) {
       event.dataTransfer.dropEffect = 'copy'
     },
     onDragLeave(event: DragEvent<HTMLElement>) {
-      // Passer sur un enfant de la zone déclenche un `dragleave` : on reste en survol.
+      // Entering a child triggers `dragleave`; keep the drop zone hovered.
       if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
         return
       }

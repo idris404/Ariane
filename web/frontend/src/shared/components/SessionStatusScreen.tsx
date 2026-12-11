@@ -6,7 +6,7 @@ import { SESSION_CHECK_MESSAGE, SESSION_ERROR_MESSAGE } from '../../constants/au
 
 type SessionStatusScreenProps = { isError: boolean; onRetry: () => void }
 
-// Écran plein page pendant que la session est vérifiée, ou quand la vérification a échoué.
+// Full-page state while session verification runs or has failed.
 export function SessionStatusScreen({ isError, onRetry }: SessionStatusScreenProps) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background p-8 text-center">

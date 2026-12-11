@@ -19,7 +19,7 @@ export function useToSign() {
   const isImported = useImportedData()
   const sign = useMutation({
     mutationFn: signPatient,
-    // Après un succès comme après un 409 : la file a changé côté serveur.
+    // After success or HTTP 409, the server-side queue has changed.
     onSettled: () => queryClient.invalidateQueries({ queryKey: signKeys.queue }),
   })
 

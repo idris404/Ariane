@@ -1,8 +1,8 @@
 import { IMPORT_STORAGE_KEY, IMPORT_STORAGE_VALUE } from '../../constants/import'
 
-// Petit magasin : « l'import est-il terminé ? ». Tant qu'il ne l'est pas, aucune requête de données
-// n'est lancée (patients, cas à signer, cas à consulter). Mémoire + sessionStorage ; si le stockage
-// est indisponible (navigation privée, accès bloqué), la mémoire suffit.
+// Small store for import completion. Until completion, no patient or queue request
+// is made. It uses memory and sessionStorage; if storage is unavailable,
+// in-memory state is sufficient.
 
 function readStoredFlag(): boolean {
   try {
@@ -20,7 +20,7 @@ function writeStoredFlag(value: boolean): void {
       sessionStorage.removeItem(IMPORT_STORAGE_KEY)
     }
   } catch {
-    // Stockage indisponible : l'état en mémoire est la seule source.
+    // If storage is unavailable, in-memory state is authoritative.
   }
 }
 
@@ -42,8 +42,8 @@ export const importedData = {
     }
   },
   isImported: (): boolean => imported,
-  // Fin de l'analyse : les écrans peuvent demander leurs données.
+  // After analysis, data screens may request their data.
   markImported: (): void => setImported(true),
-  // Déconnexion : rien ne doit rester pour la prochaine session (données de santé).
+  // Logout clears health-like data before the next session.
   reset: (): void => setImported(false),
 }

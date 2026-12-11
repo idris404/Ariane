@@ -5,20 +5,20 @@ import { ROUTES } from '../src/constants/routes'
 import { mockApi } from './fixtures'
 import { dropFiles } from './import-helpers'
 
-// Documents fictifs, créés en mémoire : aucun fichier réel ni donnée de santé.
+// Synthetic in-memory documents; no real files or health data.
 const csvFile = { name: 'patients.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2') }
 const pdfFile = { name: 'rapport.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }
 const textFile = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') }
 const jsonDrop = { name: 'donnees.json', type: 'application/json', content: '{}' }
 
 test.beforeEach(async ({ page }) => {
-  // Aucune dépendance à Internet pendant les tests de l'interface locale.
+  // Keep local UI tests independent of the internet.
   await page.route('**/*', (route) => {
     const host = new URL(route.request().url()).hostname
     return ['127.0.0.1', 'localhost'].includes(host) ? route.fallback() : route.abort()
   })
   await mockApi(page)
-  // Le chargement simulé dure `MOCK_IMPORT.loadingMs` : on avance l'horloge au lieu d'attendre.
+  // Advance the clock through the simulated `MOCK_IMPORT.loadingMs` delay.
   await page.clock.install()
 })
 
@@ -53,22 +53,22 @@ test('a valid file from the picker shows the loading view, then the simulated de
   await dialog.getByRole('button', { name: 'Parcourir mes fichiers' }).click()
   await (await chooser).setFiles([csvFile, pdfFile, textFile])
 
-  // Vue chargement : la zone de dépôt laisse la place, les fichiers valides sont listés.
+  // Loading view replaces the drop zone and lists valid files.
   await expect(dialog.getByRole('status')).toContainText('Chargement des données')
   await expect(dialog.getByRole('group', { name: 'Zone de dépôt de fichiers' })).toHaveCount(0)
   const rows = dialog.getByRole('list', { name: 'Fichiers sélectionnés' }).getByRole('listitem')
   await expect(rows).toHaveCount(2)
   await expect(dialog.getByRole('alert')).toHaveText('Format non pris en charge : notes.txt')
 
-  // Vue détection : le nombre de patients vient de la constante, et il est signalé comme simulé.
+  // Detection view uses the fixed patient count and labels it simulated.
   await page.clock.fastForward(MOCK_IMPORT.loadingMs)
   const patients = new Intl.NumberFormat('fr-FR').format(MOCK_IMPORT.detectedPatients)
   await expect(dialog.getByRole('status')).toContainText(`${patients} patients détectés`)
   await expect(dialog.getByText('Valeur simulée')).toBeVisible()
   await expect(dialog.getByText('Chargement des données')).toHaveCount(0)
   await expect(rows).toHaveCount(2)
-  // Le bouton vient de s'activer : on attend la fin de sa transition, sinon axe mesure un contraste
-  // intermédiaire.
+  // Wait for the button transition; axe would otherwise measure intermediate
+  // contrast.
   await expect(dialog.getByRole('button', { name: 'Lancer l’analyse' })).toHaveCSS('opacity', '1')
   const accessibility = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
   expect(accessibility.violations).toEqual([])
@@ -85,7 +85,7 @@ test('dropping an unsupported file only reports it, a valid drop starts the load
   await expect(dialog.getByRole('alert')).toHaveText('Format non pris en charge : diagramme.png')
   await expect(dialog.getByRole('status')).toHaveCount(0)
 
-  // Même fichier déposé deux fois, extension en majuscules : une seule ligne, l'alerte disparaît.
+  // Duplicate file with uppercase extension produces one row and clears the alert.
   await dropFiles(page, [jsonDrop, jsonDrop, { name: 'Tableau.XLSX', type: '', content: 'x' }])
   await expect(dialog.getByRole('status')).toContainText('Chargement des données')
   await expect(dialog.getByRole('alert')).toHaveCount(0)
@@ -106,7 +106,7 @@ test('"Changer de fichier" and closing the dialog both start again from the drop
   await expect(dialog.getByRole('group', { name: 'Zone de dépôt de fichiers' })).toBeVisible()
   await expect(dialog.getByText('donnees.json')).toHaveCount(0)
 
-  // Fermer pendant le chargement : la sélection et le chargement sont abandonnés.
+  // Closing during loading clears the selection and pending load.
   await dropFiles(page, [jsonDrop])
   await expect(dialog.getByRole('status')).toContainText('Chargement des données')
   await dialog.getByRole('button', { name: 'Fermer' }).click()
@@ -147,13 +147,13 @@ test('the analysis starts slowly, speeds up, then redirects to the page to sign'
   await expect(dialog.getByText('Analyse en cours…')).toBeVisible()
   await expect(analyse).toBeDisabled()
 
-  // À la moitié du temps, une progression linéaire serait à 50 % : la courbe lente reste en dessous.
+  // At half the duration, slow progress remains below a linear 50%.
   await page.clock.runFor(MOCK_IMPORT.analysis.durationMs / 2)
   const halfway = await readProgress(dialog)
   expect(halfway).toBeGreaterThan(0)
   expect(halfway).toBeLessThan(MOCK_IMPORT.detectedPatients * MOCK_IMPORT.analysis.slowUntilProgress * 0.9)
 
-  // Fin de l'analyse : redirection vers la page à signer.
+  // Analysis completion redirects to the signing queue.
   await page.clock.runFor(MOCK_IMPORT.analysis.durationMs)
   await expect(page).toHaveURL(new RegExp(`${ROUTES.toSign}$`))
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -175,7 +175,7 @@ test('a click outside the dialog does not close it, Escape still does', async ({
   await dropFiles(page, [jsonDrop])
   await expect(dialog.getByRole('status')).toContainText('Chargement des données')
 
-  // Coin de la page : hors de la fenêtre, sur le fond assombri.
+  // Page corner is outside the dialog, on the dimmed backdrop.
   await page.mouse.click(2, 2)
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('status')).toContainText('Chargement des données')

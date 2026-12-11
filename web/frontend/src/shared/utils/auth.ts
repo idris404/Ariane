@@ -6,7 +6,7 @@ function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === HTTP_STATUS_UNAUTHORIZED
 }
 
-// Renvoie null quand personne n'est connecté (401) : ce n'est pas une erreur, c'est un état.
+// Return null for an unauthenticated 401; it is a state, not an error.
 export async function fetchCurrentUser(): Promise<User | null> {
   try {
     const response = await apiFetch(API_ENDPOINTS.currentUser)
@@ -17,7 +17,7 @@ export async function fetchCurrentUser(): Promise<User | null> {
   }
 }
 
-// Un 401 signifie que la session n'existe déjà plus côté serveur : l'utilisateur est bien déconnecté.
+// A 401 means the server session is gone, so logout has succeeded.
 export async function logout(): Promise<void> {
   try {
     await apiFetch(API_ENDPOINTS.logout, { method: 'POST' })

@@ -6,7 +6,7 @@ import {
   PASSWORD_TOO_LONG_MESSAGE,
 } from '../../constants/auth'
 
-// Aide à la saisie seulement : le backend revalide (LoginRequest) et fait foi.
+// Input guidance only; the backend validates LoginRequest and is authoritative.
 export const loginSchema = z.object({
   email: z.email(EMAIL_INVALID_MESSAGE),
   password: z.string().min(1, PASSWORD_REQUIRED_MESSAGE).max(PASSWORD_MAX_LENGTH, PASSWORD_TOO_LONG_MESSAGE),

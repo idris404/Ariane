@@ -1,34 +1,34 @@
-// Formats de documents acceptés par la fenêtre d'import. Le contrôle porte sur l'extension :
-// le type MIME n'est pas fiable (un .csv arrive en `application/vnd.ms-excel` sous Windows).
+// Accepted import document formats are checked by extension.
+// MIME type is unreliable; Windows may report .csv as `application/vnd.ms-excel`.
 export const IMPORT_ACCEPTED_EXTENSIONS = ['csv', 'pdf', 'json', 'docx', 'xlsx'] as const
 
 export type ImportExtension = (typeof IMPORT_ACCEPTED_EXTENSIONS)[number]
 
-// Valeur de l'attribut `accept` de l'<input type="file"> : « .csv,.pdf,… ».
+// Value of the file input's `accept` attribute: `.csv,.pdf,…`.
 export const IMPORT_ACCEPT_ATTRIBUTE = IMPORT_ACCEPTED_EXTENSIONS.map(
   (extension) => `.${extension}`,
 ).join(',')
 
-// Libellé lisible des formats : « CSV, PDF, JSON, DOCX, XLSX ».
+// Readable format labels: CSV, PDF, JSON, DOCX, XLSX.
 export const IMPORT_FORMATS_LABEL = IMPORT_ACCEPTED_EXTENSIONS.map((extension) =>
   extension.toUpperCase(),
 ).join(', ')
 
-// Nombres et tailles affichés à la française. Tailles en octet, Ko, Mo, Go (base 1024).
+// Display French-formatted numbers and file sizes in base-1024 units.
 export const IMPORT_LOCALE = 'fr-FR'
 export const FILE_SIZE_UNITS = ['o', 'Ko', 'Mo', 'Go'] as const
 export const FILE_SIZE_STEP = 1024
 export const FILE_SIZE_MAX_FRACTION_DIGITS = 1
 
-// Valeurs simulées : le démonstrateur ne lit pas le contenu des fichiers (aucun endpoint d'import,
-// le format des résultats Lymfip n'est pas défini). Le nombre de patients détectés, la durée du
-// chargement et celle de l'analyse sont fixes, absents de toute donnée réelle.
+// Simulated values: the demo does not read file contents or have an import endpoint.
+// The Lymfip result format is undefined. Detected count and loading and analysis
+// durations are fixed and independent of real data.
 export const MOCK_IMPORT = {
   detectedPatients: 1000,
   loadingMs: 2500,
-  // Barre de progression de l'analyse : lente au début, rapide ensuite. La progression atteint
-  // `slowUntilProgress` (50 %) à `slowUntilTimeShare` (70 %) de la durée, puis finit les 50 %
-  // restants sur les 30 % de temps qui restent.
+  // Analysis progress starts slowly and then accelerates. It reaches
+  // `slowUntilProgress` (50%) at `slowUntilTimeShare` (70%) of the duration,
+  // then completes the remaining 50% in the final 30% of the time.
   analysis: {
     durationMs: 3000,
     slowUntilProgress: 0.5,
@@ -38,13 +38,13 @@ export const MOCK_IMPORT = {
 
 export const PERCENT_MAX = 100
 
-// Les données (patients, cas à signer, cas à consulter) ne sont demandées au serveur qu'après un
-// import terminé. Le drapeau vit dans le sessionStorage de l'onglet : un rechargement garde les
-// données, une nouvelle arrivée sur le site repart d'un écran vide.
+// Patient and queue data is requested from the server only after
+// import finishes. The flag lives in tab sessionStorage, so reload keeps
+// the data while a new visit starts with an empty screen.
 export const IMPORT_STORAGE_KEY = 'ariane.data-imported'
 export const IMPORT_STORAGE_VALUE = 'true'
 
-// État vide avant tout import, commun aux trois écrans de données.
+// Empty state shared by all three data screens before import.
 export const IMPORT_EMPTY = {
   title: 'Aucune donnée chargée.',
   hint: 'Importez un fichier depuis « Les dossiers », puis lancez l’analyse pour charger les données.',

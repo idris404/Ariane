@@ -3,7 +3,7 @@ export const signKeys = {
   queue: ['signatures', 'queue'] as const,
 }
 
-// Code stable renvoyé par POST /signatures (backend/app/constants/signatures.py).
+// Stable code returned by POST /signatures (backend/app/constants/signatures.py).
 export const PATIENT_ALREADY_SIGNED_CODE = 'PATIENT_ALREADY_SIGNED'
 
 export const TO_SIGN_ERRORS = {
@@ -13,7 +13,7 @@ export const TO_SIGN_ERRORS = {
   sign: 'La signature n’a pas pu être enregistrée. Réessayez.',
 } as const
 
-// Indicateurs de l'algorithme, absents de la base.
+// Illustrative algorithm indicators, absent from the database.
 export const MOCK_SIGN_KPI = {
   yesterday: 18,
   yesterdayNote: 'Cas simples traités hier',

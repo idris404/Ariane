@@ -4,7 +4,7 @@ import { consultKeys } from '../../constants/to-consult'
 import { fetchConsultQueue } from '../utils/consult'
 import { useImportedData } from './useImportedData'
 
-// Partagé : la page « À consulter » lit les cas, la barre latérale n'en lit que le total.
+// Shared query: the consultation page reads cases; the sidebar reads only the total.
 export function useConsultQueue(page: number, pageSize: number) {
   const isImported = useImportedData()
   return useQuery({

@@ -10,13 +10,13 @@ import {
   type ImportEntry,
 } from '../utils'
 
-// idle : en attente de fichiers · loading : chargement simulé · detected : patients « détectés » ·
-// analyzing : analyse simulée en cours (elle redirige vers la page « à signer » à la fin).
+// idle: waiting for files; loading: simulated loading; detected: patients detected;
+// analyzing: simulated analysis that redirects to the signing page when complete.
 export type ImportPhase = 'idle' | 'loading' | 'detected' | 'analyzing'
 
-// Documents choisis ou déposés dans la fenêtre d'import. Rien n'est envoyé au serveur ni lu : la
-// détection des patients est simulée (`MOCK_IMPORT`). L'état vit dans le composant et disparaît à
-// la fermeture de la fenêtre.
+// Selected or dropped import documents are neither read nor sent to the server.
+// Patient detection is simulated (`MOCK_IMPORT`); state lives in the component and
+// disappears when the dialog closes.
 export function useImportFiles() {
   const [entries, setEntries] = useState<ImportEntry[]>([])
   const [rejectedNames, setRejectedNames] = useState<string[]>([])

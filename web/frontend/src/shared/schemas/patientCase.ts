@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { serumEvolutionSchema } from './serum'
 
-// Un événement de `PatientRead.history` (backend/app/patient_history/) : synthétique, sans dérivation.
+// Synthetic `PatientRead.history` event; no derived medical interpretation.
 export const historyEventSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -10,8 +10,8 @@ export const historyEventSchema = z.object({
   occurred_on: z.iso.date(),
 })
 
-// Un `Patient` côté serveur (backend/app/patients/schemas.py : PatientRead), réduit aux champs que
-// lisent les files de cas (« À signer », « À consulter »).
+// Server `PatientRead`, limited to fields used by the signing and consultation
+// queues.
 export const patientCaseSchema = z.object({
   id: z.uuid(),
   patient_id: z.string(),
