@@ -3,6 +3,7 @@
 ## Preparation
 
 The demonstration uses three local processes: PostgreSQL, FastAPI, and Next.js.
+The [live public demo](https://arianex.vercel.app) is an alternative to local setup and uses synthetic data.
 
 ### PostgreSQL
 
@@ -35,7 +36,7 @@ Open <http://localhost:5173>.
 
 1. Present the landing page and award.
 2. Show the short video when time is limited.
-3. Open `/login` and sign in with the local account created by the seed.
+3. Open `/login` and sign in with the local account created by `uv run python -m app.seed`. Use `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` from `web/.env` (copied from `web/.env.example`).
 4. Start the simulated import from the dashboard.
 5. Open the **Ready to sign** queue and expand a record's results.
 6. Show that signing requires an explicit action.
