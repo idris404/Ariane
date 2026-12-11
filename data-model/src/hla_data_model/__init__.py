@@ -1,1 +1,1 @@
-"""HLA Twin synthetic data validation."""
+"""Ariane synthetic data validation."""

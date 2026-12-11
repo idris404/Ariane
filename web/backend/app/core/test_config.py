@@ -4,7 +4,7 @@ from app.constants.database import ASYNC_DB_DRIVER, DEFAULT_DB_HOST
 from app.constants.http import DEFAULT_FRONTEND_URL
 from app.core.config import SeedSettings, Settings
 
-DB_FIELDS = {"db_user": "adopt_ai", "db_password": "p@ss/word:1", "db_name": "adopt_ai_db", "db_port": 5432}
+DB_FIELDS = {"db_user": "ariane", "db_password": "p@ss/word:1", "db_name": "ariane_db", "db_port": 5432}
 
 
 def build_settings(**overrides: object) -> Settings:

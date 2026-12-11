@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hla-twin.local/schemas/profile-outcome.schema.json",
+  "$id": "https://ariane.local/schemas/profile-outcome.schema.json",
   "title": "Separated synthetic patient outcome",
   "type": "object",
   "additionalProperties": false,

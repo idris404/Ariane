@@ -1,4 +1,4 @@
-"""Validate HLA Twin source/expected scenario pairs without medical inference."""
+"""Validate Ariane source/expected scenario pairs without medical inference."""
 
 from __future__ import annotations
 

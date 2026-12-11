@@ -1,13 +1,13 @@
-name: hackathon-adopt-ai
+name: ariane
 
 services:
   postgres:
     image: pgvector/pgvector:pg17-trixie
-    container_name: adopt-ai-postgres
+    container_name: ariane-postgres
     environment:
-      POSTGRES_USER: ${DB_USER:-adopt_ai}
+      POSTGRES_USER: ${DB_USER:-ariane}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
-      POSTGRES_DB: ${DB_NAME:-adopt_ai_db}
+      POSTGRES_DB: ${DB_NAME:-ariane_db}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:

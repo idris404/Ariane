@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hla-twin.local/schemas/restitution.schema.json",
-  "title": "HLA Twin expected restitution",
+  "$id": "https://ariane.local/schemas/restitution.schema.json",
+  "title": "Ariane expected restitution",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -41,7 +41,7 @@ export const PERCENT_MAX = 100
 // Les données (patients, cas à signer, cas à consulter) ne sont demandées au serveur qu'après un
 // import terminé. Le drapeau vit dans le sessionStorage de l'onglet : un rechargement garde les
 // données, une nouvelle arrivée sur le site repart d'un écran vide.
-export const IMPORT_STORAGE_KEY = 'hla-twin.data-imported'
+export const IMPORT_STORAGE_KEY = 'ariane.data-imported'
 export const IMPORT_STORAGE_VALUE = 'true'
 
 // État vide avant tout import, commun aux trois écrans de données.
