@@ -1,7 +1,6 @@
 # Documentation
 
-Backend and API decisions and references. This directory complements
-`README.md` (setup) and `CLAUDE.md` (conventions) without replacing them.
+Backend and API decisions and references. For setup, see `README.md`.
 
 | File | Content |
 | --- | --- |

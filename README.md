@@ -127,15 +127,14 @@ The backend remains the source of truth for data and rules. The frontend validat
 ### 1. Start PostgreSQL
 
 ```bash
-docker compose -f dependencies/compose.yml up -d
+cp web/.env.example web/.env
+docker compose --env-file web/.env -f dependencies/compose.yml up -d
 ```
 
 ### 2. Start the API and load the scenario
 
 ```bash
-cd web
-cp .env.example .env
-cd backend
+cd web/backend
 uv sync
 uv run python -m app.seed
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000

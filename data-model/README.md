@@ -1,4 +1,4 @@
-# HLA Twin data model
+# Ariane data model
 
 Current deterministic data pipeline for the synthetic kidney-transplant
 demonstrator. The active dataset is patient-profile v3. The application also

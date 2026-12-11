@@ -11,7 +11,7 @@ ARGON2_PARALLELISM: Final = 4
 
 # Session : jeton opaque stocké en base, transporté par un cookie HttpOnly
 SESSION_LIFETIME_SECONDS: Final = 7 * 24 * 60 * 60
-SESSION_COOKIE_NAME: Final = "adopt_ai_session"
+SESSION_COOKIE_NAME: Final = "ariane_session"
 SESSION_COOKIE_PATH: Final = "/"
 SESSION_COOKIE_HTTPONLY: Final = True
 SESSION_COOKIE_SAMESITE: Final = "lax"

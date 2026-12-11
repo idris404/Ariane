@@ -33,7 +33,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Adopt AI", lifespan=lifespan)
+app = FastAPI(title="Ariane", lifespan=lifespan)
 
 
 # Conversion des erreurs métier en réponses HTTP : un seul endroit.

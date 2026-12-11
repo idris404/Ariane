@@ -1,4 +1,4 @@
-# HLA Twin — Calm rigor
+# Ariane — Calm rigor
 
 ## Scope and audit (2026-11-15)
 
@@ -80,7 +80,7 @@ detail expansion and signature submission retain their existing handlers.
 Shadcn/ui is now configured for the existing Vite/Tailwind 4 application with
 `components.json` and the `@/` alias. The generated new-york components used
 by existing screens are Button, Card, Badge, Alert, Input and Label. They are
-owned by this project and tuned to the HLA Twin tokens, control size and
+owned by this project and tuned to the Ariane tokens, control size and
 focus treatment. No new clinical behavior or API contract was introduced.
 The runtime additions `cn`, `radix-ui` and `class-variance-authority` support
 these shadcn primitives; no remote service is required to run them.

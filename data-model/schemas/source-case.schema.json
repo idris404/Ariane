@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hla-twin.local/schemas/source-case.schema.json",
-  "title": "HLA Twin synthetic source case",
+  "$id": "https://ariane.local/schemas/source-case.schema.json",
+  "title": "Ariane synthetic source case",
   "type": "object",
   "additionalProperties": false,
   "required": [
